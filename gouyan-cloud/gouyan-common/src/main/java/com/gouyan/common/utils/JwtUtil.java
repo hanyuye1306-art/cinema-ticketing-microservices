@@ -36,8 +36,7 @@ public class JwtUtil {
                     .withClaim("username", username)
                     .build();
             //效验TOKEN
-            DecodedJWT jwt = verifier.verify(token);
-            log.info("登录验证成功!");
+            verifier.verify(token);
             return true;
         } catch (Exception exception) {
             log.error("JwtUtil登录验证失败!");

@@ -101,6 +101,10 @@ hystrix:
 
 # 暴露基础监控端点
 management:
+  health:
+    mail:
+      # SMTP is optional for login and registration. Check delivery separately.
+      enabled: false
   endpoints:
     web:
       exposure:

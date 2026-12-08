@@ -5,6 +5,9 @@ spring:
     active: peer1
 
 eureka:
+  server:
+    # Publish register/cancel changes without waiting for the read-only cache refresh.
+    use-read-only-response-cache: false
   client:
     register-with-eureka: true
     fetch-registry: true

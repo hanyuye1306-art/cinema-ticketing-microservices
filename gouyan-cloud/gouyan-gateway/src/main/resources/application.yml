@@ -82,12 +82,16 @@ spring:
 
 eureka:
   client: #客户端注册进eureka服务列表内
+    registry-fetch-interval-seconds: 5
     service-url:
       # defaultZone 提供两个 Eureka 端点，instance-id 使用服务名和当前监听端口区分实例。
        defaultZone: http://127.0.0.1:7001/eureka/,http://127.0.0.1:7002/eureka/
   instance:
     instance-id:  ${spring.application.name}:${server.port}
     prefer-ip-address: true     #访问路径可以显示IP地址
+
+ribbon:
+  ServerListRefreshInterval: 5000
 
 hystrix:
     command:

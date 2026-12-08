@@ -7,9 +7,9 @@ spring:
     # initialSize 控制初始化数量，minIdle 是最小空闲目标，maxActive 限制池中活动连接数。
     # maxWait 单位为毫秒，表示获取池连接时的等待上限。SQL 执行耗时另行排查。
     druid:
-      url: jdbc:mysql://localhost:3306/movie?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+      url: jdbc:mysql://127.0.0.1:3306/movie?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
       username: root
-      password: ${MYSQL_PASSWORD:}
+      password: ${MYSQL_PASSWORD}
 
       # 初始连接数
       initialSize: 5

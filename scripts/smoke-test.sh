@@ -241,7 +241,7 @@ fi
 # ------------------------------------------------------------
 
 movie_body="$(
-  curl -fsS \
+  retry_ready curl -fsS \
     -H "Token: $token" \
     "$BASE_URL/sysMovie?pageNum=1&pageSize=10"
 )"
@@ -274,7 +274,7 @@ fi
 # ------------------------------------------------------------
 
 cinema_body="$(
-  curl -fsS \
+  retry_ready curl -fsS \
     -H "Token: $token" \
     "$BASE_URL/sysCinema?pageNum=1&pageSize=10"
 )"
@@ -286,7 +286,7 @@ assert_code_200 "影院查询" "$cinema_body"
 # ------------------------------------------------------------
 
 hall_body="$(
-  curl -fsS \
+  retry_ready curl -fsS \
     -H "Token: $token" \
     "$BASE_URL/sysHall?pageNum=1&pageSize=10"
 )"
@@ -298,7 +298,7 @@ assert_code_200 "影厅与 MyBatis 查询" "$hall_body"
 # ------------------------------------------------------------
 
 actor_body="$(
-  curl -fsS \
+  retry_ready curl -fsS \
     -H "Token: $token" \
     "$BASE_URL/sysActor?pageNum=1&pageSize=10"
 )"
@@ -310,7 +310,7 @@ assert_code_200 "演员服务查询" "$actor_body"
 # ------------------------------------------------------------
 
 bill_body="$(
-  curl -fsS \
+  retry_ready curl -fsS \
     -H "Token: $token" \
     "$BASE_URL/sysBill?pageNum=1&pageSize=10"
 )"
@@ -328,17 +328,28 @@ instance_count=0
 if [ "$EXPECT_HYSTRIX" = true ]; then
   fallback_count="$(GOUYAN_SMOKE_TOKEN="$token" python_run "$(dirname "$0")/smoke-hystrix.py" "$BASE_URL" "$movie_id")"
 else
+  feign_body="$(curl -fsS -H "Token: $token" "$BASE_URL/sysBill/movie/$movie_id")"
+  assert_code_200 "OpenFeign 调用" "$feign_body"
+  ribbon_instances="$(curl -fsS -H "Token: $token" "$BASE_URL/sysBill/ribbon/instances")"
+  assert_code_200 "Ribbon 运行时实例" "$ribbon_instances"
+  printf '%s' "$ribbon_instances" | python_run -c '
+import json, sys
+data = json.load(sys.stdin)["data"]
+assert data["rule"] == "com.netflix.loadbalancer.RoundRobinRule", data
+for key in ("allInstances", "reachableInstances"):
+    assert {entry["port"] for entry in data[key]} == {9010, 9011}, data
+'
   previous_instance=""
   for attempt in 1 2 3 4 5 6; do
-    feign_body="$(curl -fsS -H "Token: $token" "$BASE_URL/sysBill/movie/$movie_id")"
-    assert_code_200 "Feign 调用 $attempt" "$feign_body"
+    ribbon_body="$(curl -fsS -H "Token: $token" "$BASE_URL/sysBill/ribbon/movie/$movie_id")"
+    assert_code_200 "Ribbon 调用 $attempt" "$ribbon_body"
 
     current_instance="$(
-      printf '%s' "$feign_body" |
+      printf '%s' "$ribbon_body" |
         python_run -c '
 import json, sys
 result = json.load(sys.stdin)
-assert result["data"]["movieId"] == int(sys.argv[1]), "unexpected Feign movie"
+assert result["data"]["movieId"] == int(sys.argv[1]), "unexpected Ribbon movie"
 print(result["servedBy"])
 ' "$movie_id"
     )"

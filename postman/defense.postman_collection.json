@@ -141,7 +141,7 @@
       }
     },
     {
-      "name": "03 Bill → Movie · Feign / Ribbon",
+      "name": "03 Bill → Movie · OpenFeign / Hystrix",
       "event": [
         {
           "listen": "test",
@@ -170,7 +170,25 @@
           }
         ],
         "url": "{{baseUrl}}/sysBill/movie/{{movieId}}",
-        "description": "正常模式连点六次，观察 servedBy 在 9010 与 9011 之间交替。Hystrix 模式观察 fallback、failureType、failureMessage。"
+        "description": "正常模式查看 Feign 响应。Hystrix 模式观察 fallback、failureType、failureMessage。"
+      }
+    },
+    {
+      "name": "Ribbon · 查询运行时实例",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Token", "value": "{{token}}"}],
+        "url": "{{baseUrl}}/sysBill/ribbon/instances",
+        "description": "查看 data.rule、data.allInstances 和 data.reachableInstances 的实际端口。"
+      }
+    },
+    {
+      "name": "Ribbon · RestTemplate 查询电影",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Token", "value": "{{token}}"}],
+        "url": "{{baseUrl}}/sysBill/ribbon/movie/{{movieId}}",
+        "description": "正常模式连续发送六次，逐次观察顶层 servedBy。"
       }
     },
     {

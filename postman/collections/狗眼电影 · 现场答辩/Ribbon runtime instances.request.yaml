@@ -1,0 +1,7 @@
+$kind: http-request
+name: Ribbon · 查询运行时实例
+url: "{{baseUrl}}/sysBill/ribbon/instances"
+method: GET
+headers:
+  Token: "{{token}}"
+order: 5100

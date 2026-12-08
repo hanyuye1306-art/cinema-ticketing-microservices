@@ -1,6 +1,6 @@
 $kind: http-request
-name: 03 Bill → Movie · Feign / Ribbon
-description: 正常模式连点六次，观察 servedBy 在 9010 与 9011 之间交替。Hystrix 模式观察 fallback、failureType、failureMessage。
+name: 03 Bill → Movie · OpenFeign / Hystrix
+description: 正常模式查看 Feign 响应。Hystrix 模式观察 fallback、failureType、failureMessage。
 url: "{{baseUrl}}/sysBill/movie/{{movieId}}"
 method: GET
 headers:

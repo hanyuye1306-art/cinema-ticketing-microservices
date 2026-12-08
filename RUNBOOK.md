@@ -26,9 +26,9 @@ macOS 使用 Homebrew 时可安装主要依赖：
 brew install openjdk@11 maven mysql node lsof python
 ```
 
-## 2. 数据库初始化
+## 2. 数据库连接（禁止自动初始化）
 
-所有后端服务使用本机 MySQL 的 `movie` 数据库，默认用户为 `root`。数据库密码不会保存在仓库中，通过环境变量 `MYSQL_PASSWORD` 提供；本机 root 空密码时无需设置。
+正常开发和答辩模式固定使用 `jdbc:mysql://127.0.0.1:3306/movie`，用户为 `root`。密码只通过环境变量 `MYSQL_PASSWORD` 提供，不写入仓库；空密码也必须显式导出为空值。启动器会先执行只读连接检查，打印模式、主机、端口、库名和用户（不打印密码），失败即停止且不会切换数据库。
 
 先启动 MySQL：
 
@@ -36,20 +36,22 @@ brew install openjdk@11 maven mysql node lsof python
 brew services start mysql
 ```
 
-创建数据库并导入初始化脚本：
+本项目不会创建、重建或导入 `movie`。确认现有库可读：
 
 ```bash
-mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS movie CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
-mysql -uroot -p movie < sql2023/movie.sql
+export MYSQL_PASSWORD='你的本机数据库密码' # 空密码使用：export MYSQL_PASSWORD=''
+MYSQL_PWD="$MYSQL_PASSWORD" mysql --protocol=TCP -h 127.0.0.1 -P 3306 -uroot movie -e "SELECT 1;"
 ```
 
-如果 root 没有密码，去掉上述命令中的 `-p`。验证导入结果：
+Windows PowerShell：
 
 ```bash
-mysql -uroot -p movie -e "SHOW TABLES;"
+$env:MYSQL_PASSWORD = '你的本机数据库密码' # 空密码使用：$env:MYSQL_PASSWORD = ''
+$env:MYSQL_PWD = $env:MYSQL_PASSWORD
+mysql --protocol=TCP --host=127.0.0.1 --port=3306 --user=root --database=movie --execute="SELECT 1;"
 ```
 
-`sql2023/movie.sql` 包含课程演示所需的电影、影院、场次和用户种子数据。仓库公开前应确认其中的手机号、邮箱和用户资料均为虚构演示数据。
+独立测试库只能显式启用，且库名不能是 `movie`：Bash 使用 `--test-db-url 'jdbc:mysql://127.0.0.1:33306/movie_test?...'`，PowerShell 使用 `-TestDatabaseUrl 'jdbc:mysql://127.0.0.1:33306/movie_test?...'`。测试库的创建和初始化不属于启动流程。旧的 `SPRING_DATASOURCE_DRUID_URL` 与 `MYSQL_TCP_PORT` 覆盖会被启动器移除，不能再隐式改变目标库。
 
 ## 3. 安装与构建
 
@@ -73,7 +75,7 @@ cd ..
 MySQL root 为空密码时：
 
 ```bash
-./scripts/start-all.sh
+MYSQL_PASSWORD='' ./scripts/start-all.sh
 ```
 
 建议同时为 JWT 设置独立随机密钥（不要提交到仓库）：
@@ -95,34 +97,41 @@ MySQL root 有密码时，只对当前命令注入密码：
 MYSQL_PASSWORD='你的本机数据库密码' ./scripts/start-all.sh
 ```
 
-Spring 配置使用 `${MYSQL_PASSWORD:}` 读取同名环境变量；`start-all.sh` 也会将该值传给每个后端服务。不要把密码写进仓库、Shell 脚本或 `.env` 文件。
+Spring 配置使用 `${MYSQL_PASSWORD}` 读取同名环境变量；`start-all.sh` 会将该值传给每个后端服务。不要把密码写进仓库、Shell 脚本或 `.env` 文件。
 
 可选参数：
 
 - `--backend-only`：不启动两个 Vue 前端。
 - `--skip-build`：复用已有构建结果，跳过 Maven 构建。
+- `--build`：重新执行 Maven package。
+- `--service movie-b`：只启动 Movie-B 及其 Eureka 依赖。
+- `--parallel 4`：设置并行启动上限，默认 4。
 - `--hystrix-demo`：让一个 Movie 实例延迟响应，并为 Bill 启用熔断演示配置。
+- `--test-db-url URL`：显式连接非 `movie` 的隔离测试库；没有此参数时始终连接原始 `movie`。
 
-启动顺序固定为：
+启动器按 [服务清单](scripts/services.tsv) 调度。Eureka 双节点并行启动，后端等待注册中心，Bill 等待 Movie-A，前端等待 Gateway。后端以 Actuator 和双节点注册表为就绪条件，前端检查 HTTP。首次或源码变化时执行 Maven package，启动阶段直接运行 `*-exec.jar`。全量生命周期包含两个 Eureka、两个 Movie、其余七个后端进程和两个 Vue 前端。
 
-1. 检查 MySQL 和 `movie` 数据库。
-2. 执行 Maven 全模块构建。
-3. 启动 Eureka 7001、7002 双节点。
-4. 启动 Actor、Auth、Bill、Cinema、Hall、Movie 双实例和 Admin。
-5. 启动 Gateway。
-6. 启动用户前台和管理后台。
-
-项目原始 JAR 没有可执行清单，因此脚本使用固定版本的 Spring Boot Maven Plugin 启动各模块。
+Windows PowerShell 5.1 对应参数为 `-BackendOnly`、`-SkipBuild`、`-Build`、`-Service movie-b`、`-Parallel 4`、`-HystrixDemo`、`-TestDatabaseUrl URL`。
 
 ## 5. 状态、日志和停止
 
 ```bash
 ./scripts/status.sh
-tail -f .runtime/bill.log
+./scripts/logs.sh bill
+./scripts/restart.sh movie-b
 ./scripts/stop-all.sh
 ```
 
-`stop-all.sh` 会核对进程的项目归属；也可指定服务名，例如 `bash scripts/stop-all.sh bill movie-a`。
+```powershell
+& ./scripts/start-all.ps1
+& ./scripts/status.ps1
+& ./scripts/logs.ps1 -Service bill
+& ./scripts/restart.ps1 -Service movie-b
+& ./scripts/stop-all.ps1 -Service bill,movie-a
+& ./scripts/stop-all.ps1
+```
+
+关闭前会核对运行记录与进程创建时间，按依赖逆序分批终止。在 macOS/Linux 可用 `bash scripts/stop-all.sh bill movie-a` 指定多个目标。Windows 无法关闭隐藏的控制台窗口时会在日志记录强制终止。
 
 验收地址：
 
@@ -156,14 +165,17 @@ bash scripts/smoke-test.sh --wait
 
 脚本会验证 Python 是否可用，并以 UTF-8 模式解析接口 JSON，避免 Windows 默认 GBK 编码导致中文订单数据解析失败。
 
-脚本验证登录、Gateway、电影和影院查询、MyBatis 查询、Bill 到 Movie 的 Feign 调用，以及 Ribbon 是否轮询到两个 Movie 实例。
+脚本分别验证 Feign 的 `/sysBill/movie/{movieId}` 和 Ribbon 的 `/sysBill/ribbon/movie/{id}`，并检查 `/sysBill/ribbon/instances` 返回的实际策略和实例端口。三个请求均使用 `Token` 请求头。
 
 已有构建时，仅重启 Bill 和 Movie 9010 即可切换 Hystrix 演示模式。下列命令沿用已在当前 Git Bash 设置的数据库及网站账号变量。
 
 ```bash
-bash scripts/stop-all.sh bill movie-a &&
-  bash scripts/start-all.sh --skip-build --hystrix-demo &&
+bash scripts/restart.sh --skip-build --hystrix-demo bill movie-a &&
   bash scripts/smoke-test.sh --expect-hystrix --wait
+```
+
+```powershell
+& ./scripts/restart.ps1 -Service bill,movie-a -SkipBuild -HystrixDemo
 ```
 
 最后通过用户前台完成一次写链路验收：选择一个仍有空座的场次，创建订单并模拟支付；刷新订单确认状态为已支付，刷新场次确认座位已售出，并在管理后台确认电影票房只增加一次。对同一订单再次提交支付请求时，票房和座位数不应重复增加。
@@ -194,7 +206,7 @@ bash scripts/stop-all.sh bill movie-a &&
 
 ### Feign、Ribbon 或 Hystrix 验证失败
 
-- Gateway 刚启动时先等待约 30 秒，再重试冒烟测试。
+- 使用 `smoke-test.sh --wait` 等待 Gateway 发现缓存和路由可用。
 - 确认两个 Eureka 页面均能看到全部服务。
 - 确认 `GOUYAN-MOVIE` 至少有 9010、9011 两个实例。
 - 正常模式验证 Ribbon；只有使用 `--hystrix-demo` 启动时才使用 `--expect-hystrix`。
@@ -206,3 +218,17 @@ bash scripts/stop-all.sh bill movie-a &&
 ## 管理后台验证记录
 
 后台增删改修复、首页统计口径与回归结果见 [ADMIN_CRUD_VERIFICATION.md](ADMIN_CRUD_VERIFICATION.md)。
+
+### 2026-12-08 工程化实测
+
+同一台 macOS arm64 主机使用 Java 11.0.32.1、Maven 3.9.16 和 Node 20.20.2。旧脚本连本机现有库，功能回归及新版计时用独立 MySQL。构建计时使用已缓存的 Maven 依赖，首次下载环境的耗时会不同。
+
+旧版串行运行 11 个 Maven 启动器，启动阶段每个后端还会额外等待 3 秒，两前端各有 2 秒循环轮询。旧版单次完整启动 160.42 秒，其中 Maven install 日志 9.43 秒。旧版重复启动（跳过构建）1.51 秒、全量关闭 50.98 秒、状态查询 1.35 秒。旧脚本没有单服务重启入口。旧 Windows 路径会为端口轮询反复创建 PowerShell 进程，本轮无法单独测量其耗时。
+
+最终版 Maven package 3.80 秒，构建加全量启动 44.49 秒，已构建全量启动 40.34 秒，重复启动 1.24 秒，状态查询 0.22 秒。Movie-B 的独立重启记录为 13.10 秒。调整前的 Eureka 响应缓存曾使一次已构建启动达到 74.22 秒。最终版日志中 Eureka 就绪约 8 秒，业务 JVM 连同健康和注册检查约 10–12 秒，两个 Vue 就绪约 4 秒。这些阶段会重叠。证据在本机 `.runtime/baseline-*.log`、`.runtime/verified-start.log`、`.runtime/verified-warm-start.log`、`.runtime/verified-repeat-start.log`、`.runtime/verified-warm-status.log` 和 `.runtime/final-restart.log`。
+
+正常模式的独立 Ribbon 六次响应实测为 9011、9010、9011、9010、9011、9010。停止 Movie-B 后，该次运行约 8.73 秒收敛为只剩 9010，随后三次调用均由 9010 返回。Hystrix 实测超时 660 ms、OPEN 短路 2 ms，并在 9011 的 19 ms 成功探测后转为 CLOSED。证据见 `.runtime/optimized-final-smoke.log`、`.runtime/final-failover.log` 和 `.runtime/final-hystrix.log`。
+
+最终版完整关闭 12.81 秒，重复关闭 1.91 秒。服务端口 7001 的外部监听进程在启动冲突和关闭命令后仍可连接。写入一个指向无关进程的过期 PID 记录后，关闭清理了旧记录，进程仍存活。故意传递无效 JVM 参数时，启动在 0.55 秒报告提前退出。日志为 `.runtime/verified-stop.log`、`.runtime/verified-stop-repeat.log`、`.runtime/final-conflict-test.log`、`.runtime/final-stale-pid.log` 和 `.runtime/final-early-exit.log`。
+
+最终版正常、熔断和恢复三轮冒烟分别记录在 `.runtime/verified-smoke.log`、`.runtime/verified-demo-smoke.log` 和 `.runtime/verified-restored-smoke.log`。PowerShell 5.1 仅做代码静态检查，Windows 实机运行待验证。

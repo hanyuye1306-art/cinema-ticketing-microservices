@@ -47,7 +47,6 @@ public class SysBillController extends BaseController {
 
     @PostMapping("/sysBill")
     public ResponseResult add(@Validated @RequestBody SysBill sysBill){
-        System.out.println(sysBill);
         Object obj = sysBillService.add(sysBill);
         if(obj instanceof Integer){
             return getResult((Integer) obj);

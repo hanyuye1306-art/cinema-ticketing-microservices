@@ -10,17 +10,31 @@
 
 # 狗眼电影在线售票系统
 
-> 数据库初始化唯一可信来源为 `sql2023/movie.sql`。`gouyan-cloud/sql` 下文件仅为原项目历史备份，禁止用于新环境初始化。
+> 正常开发和答辩固定连接已有的 `127.0.0.1:3306/movie`，启动脚本不会初始化或导入数据库。必须通过 `MYSQL_PASSWORD` 提供密码（空密码也需显式设置），禁止硬编码。
+
+使用 Java 11、Maven、Node.js 和运行中的 MySQL。脚本首次构建可执行 JAR，后续按源码状态复用产物。同一份 Movie JAR 用于 9010 和 9011，同一份 Eureka JAR 用于 7001 和 7002。
+
+| 操作 | macOS / Linux | Windows PowerShell 5.1 |
+| --- | --- | --- |
+| 启动 | `bash scripts/start-all.sh` | `& ./scripts/start-all.ps1` |
+| 状态 | `bash scripts/status.sh` | `& ./scripts/status.ps1` |
+| 停止 | `bash scripts/stop-all.sh` | `& ./scripts/stop-all.ps1` |
+| 重启 Movie-B | `bash scripts/restart.sh movie-b` | `& ./scripts/restart.ps1 -Service movie-b` |
+| 构建 | `bash scripts/build.sh` | `& ./scripts/build.ps1` |
+
+通过 Gateway 8181 发送带 `Token` 的 GET 请求。独立 Ribbon 调用用 `/sysBill/ribbon/movie/{id}`，运行时实例和策略用 `/sysBill/ribbon/instances`，OpenFeign 与 Hystrix 演示用 `/sysBill/movie/{movieId}`。详见 [运行手册](RUNBOOK.md) 和 [现场答辩操作指导书](现场答辩操作指导书.md)。
+
+隔离测试库不会默认启用。只有 Bash 的 `--test-db-url JDBC_URL` 或 PowerShell 的 `-TestDatabaseUrl JDBC_URL` 才会进入测试模式，且库名必须不是 `movie`。启动前会检查连接并输出实际主机、端口和库名，不输出密码；连接失败不会回退。环境中的旧 `SPRING_DATASOURCE_DRUID_URL`、`MYSQL_TCP_PORT` 不再作为数据库选择入口。
 
 ### 开发环境
 
-+ Windows
++ macOS / Linux 使用 Bash，Windows 使用原生 PowerShell 5.1。当前版本运行验证使用 macOS。
 
 ### 配置环境
 
 | 程序           | 版本        | 说明                       |
 |--------------|-----------|--------------------------|
-| Jdk          | 1.8.0 161 | Java 开发工具包               |
+| JDK          | 11        | Java 开发与微服务运行环境 |
 | Mysql        | 5.5.27    | 关系型数据库                   |
 | Redis        | 7.0.5     | 非关系型数据库                  |
 | Apache-maven | 3.9.0     | Java 项目管理和构建工具           |

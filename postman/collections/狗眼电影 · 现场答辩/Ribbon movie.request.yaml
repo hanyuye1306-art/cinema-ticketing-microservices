@@ -1,0 +1,7 @@
+$kind: http-request
+name: Ribbon · RestTemplate 查询电影
+url: "{{baseUrl}}/sysBill/ribbon/movie/{{movieId}}"
+method: GET
+headers:
+  Token: "{{token}}"
+order: 5200

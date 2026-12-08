@@ -1,0 +1,14 @@
+# name|component|port|startup dependencies|Eureka application|arguments|demo arguments
+eureka-peer1|gouyan-eureka|7001|||--spring.profiles.active=peer1|
+eureka-peer2|gouyan-eureka|7002|||--spring.profiles.active=peer2|
+actor|gouyan-actor|9000|eureka-peer1,eureka-peer2|GOUYAN-ACTOR||
+auth|gouyan-auth|9002|eureka-peer1,eureka-peer2|GOUYAN-AUTH||
+cinema|gouyan-cinema|9006|eureka-peer1,eureka-peer2|GOUYAN-CINEMA||
+hall|gouyan-hall|9009|eureka-peer1,eureka-peer2|GOUYAN-HALL||
+movie-a|gouyan-movie|9010|eureka-peer1,eureka-peer2|GOUYAN-MOVIE|--eureka.instance.instance-id=gouyan-movie:9010|--demo.movie.delay-ms=1500
+movie-b|gouyan-movie|9011|eureka-peer1,eureka-peer2|GOUYAN-MOVIE|--eureka.instance.instance-id=gouyan-movie:9011|
+admin|gouyan-admin|8183|eureka-peer1,eureka-peer2|GOUYAN-ADMIN||
+gateway|gouyan-gateway|8181|eureka-peer1,eureka-peer2|CLOUD-GATEWAY||
+bill|gouyan-bill|9004|eureka-peer1,eureka-peer2,movie-a|GOUYAN-BILL||--spring.profiles.active=druid,hystrix-demo
+user-web|gouyan-user|8080|gateway|||
+admin-web|gouyan-ui|8888|gateway|||

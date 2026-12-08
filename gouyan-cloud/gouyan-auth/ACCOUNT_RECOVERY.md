@@ -27,11 +27,20 @@ powershell -NoProfile -File scripts/configure-mail.ps1
 
 在本机窗口输入发件 QQ 邮箱和 SMTP 授权码（不是 QQ 登录密码）。工具会检查 `smtp.qq.com:465` 的 TLS 连接、服务器身份和 SMTP 认证，不发送邮件；验证成功后将凭据使用 Windows 当前用户/当前机器的 DPAPI 加密，保存到已被 Git 忽略的 `.runtime/smtp-credential.xml`，非敏感设置保存在 `.runtime/smtp-settings.json`。
 
-`start-all.sh` 的 Windows 启动器会在启动认证服务时自动加载这套本机配置；macOS 继续使用下文中的环境变量，不需要复制 Windows 凭据文件。当前认证服务已经加载并启用经验证的 QQ SMTP 配置。
+`start-all.sh` 的 Windows 启动器会在启动认证服务时自动加载这套本机配置。macOS 可以使用登录钥匙串或下文的环境变量。
 
 显式指定 `SMTP_ENABLED=false` 可关闭邮件服务；提供完整的 SMTP 环境配置时优先使用环境配置。凭据不能复制到另一台机器或另一 Windows 用户下解密，需要重新运行配置工具。
 
 发件邮箱与账号绑定的收件邮箱可以不同。找回密码时必须填写该账号当前绑定的邮箱；请先在“个人中心—个人资料”确认邮箱属于本人且能正常收信，系统不会自动将发件邮箱写入用户资料。
+
+### macOS 登录钥匙串
+
+1. 在「钥匙串访问」的「登录」钥匙串里新建一条密码项目，名称填写 `gouyan-auth-qq-smtp`。
+2. 账号填写发件 QQ 邮箱，密码填写该邮箱的 SMTP 授权码。
+3. 在仓库根目录执行 `bash scripts/restart.sh --skip-build auth`。如 macOS 提示授权读取，确认是本次操作后允许访问。
+4. 在 `.runtime/auth.log` 中确认出现 `Loaded QQ SMTP settings from macOS Keychain`，然后在网页上发起找回密码。
+
+启动器默认使用 QQ SMTP 的 465 / SSL。使用其他发件服务时，通过下文环境变量配置。设置 `SMTP_ENABLED=false` 会禁用钥匙串加载。
 
 ### 通用环境变量配置
 

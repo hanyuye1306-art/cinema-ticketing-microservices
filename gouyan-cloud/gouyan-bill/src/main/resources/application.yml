@@ -62,21 +62,20 @@ aj:
 
 eureka:
   client: #客户端注册进eureka服务列表内
+    registry-fetch-interval-seconds: 5
     service-url:
       # defaultZone 提供两个 Eureka 端点，instance-id 使用服务名和当前监听端口区分实例。
       defaultZone: http://127.0.0.1:7001/eureka/,http://127.0.0.1:7002/eureka/
   instance:
     instance-id:  ${spring.application.name}:${server.port}
 
-# Movie Feign 客户端使用 Ribbon 轮询策略
+# Movie 客户端使用 Eureka 实例列表和 Ribbon 轮询策略
 # Bill 远程查询电影详情。
 # 同实例和跨实例重试均为零，连接与读超时分别为 1000ms、4000ms。
 gouyan-movie:
   ribbon:
-    # Bill 的电影客户端直接从下列地址建立候选列表。
-    NIWSServerListClassName: com.netflix.loadbalancer.ConfigurationBasedServerList
-    listOfServers: "127.0.0.1:9010,127.0.0.1:9011"
     NFLoadBalancerRuleClassName: com.netflix.loadbalancer.RoundRobinRule
+    ServerListRefreshInterval: 5000
     ConnectTimeout: 1000
     ReadTimeout: 4000
     MaxAutoRetries: 0
