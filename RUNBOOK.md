@@ -28,7 +28,7 @@ brew install openjdk@11 maven mysql node lsof python
 
 ## 2. 数据库连接（禁止自动初始化）
 
-正常开发和答辩模式固定使用 `jdbc:mysql://127.0.0.1:3306/movie`，用户为 `root`。密码只通过环境变量 `MYSQL_PASSWORD` 提供，不写入仓库；空密码也必须显式导出为空值。启动器会先执行只读连接检查，打印模式、主机、端口、库名和用户（不打印密码），失败即停止且不会切换数据库。
+默认模式使用 `jdbc:mysql://127.0.0.1:3306/movie`，用户为 `root`。密码只通过环境变量 `MYSQL_PASSWORD` 提供，不写入仓库；空密码也必须显式导出为空值。启动器会先执行只读连接检查，打印模式、主机、端口、库名和用户（不打印密码），失败即停止且不会切换数据库。
 
 先启动 MySQL：
 
@@ -232,3 +232,33 @@ bash scripts/restart.sh --skip-build --hystrix-demo bill movie-a &&
 最终版完整关闭 12.81 秒，重复关闭 1.91 秒。服务端口 7001 的外部监听进程在启动冲突和关闭命令后仍可连接。写入一个指向无关进程的过期 PID 记录后，关闭清理了旧记录，进程仍存活。故意传递无效 JVM 参数时，启动在 0.55 秒报告提前退出。日志为 `.runtime/verified-stop.log`、`.runtime/verified-stop-repeat.log`、`.runtime/final-conflict-test.log`、`.runtime/final-stale-pid.log` 和 `.runtime/final-early-exit.log`。
 
 最终版正常、熔断和恢复三轮冒烟分别记录在 `.runtime/verified-smoke.log`、`.runtime/verified-demo-smoke.log` 和 `.runtime/verified-restored-smoke.log`。PowerShell 5.1 仅做代码静态检查，Windows 实机运行待验证。
+
+## 独立演示库与滚动排片
+
+用独立的 `movie_demo` 库演示购票。先在专用的 MySQL 8 实例上创建新库，再导入仓库的课程种子。下面示例假定该实例监听本机 14306。若库已存在，第一条命令会失败，跳过导入并复用原有演示库即可。种子中含建表和删表语句，只在新建的空库导入。
+
+```bash
+export MYSQL_PWD="${MYSQL_PASSWORD?先设置演示 MySQL 密码}"
+mysql --protocol=TCP -h127.0.0.1 -P14306 -uroot \
+  -e 'CREATE DATABASE movie_demo CHARACTER SET utf8mb4' &&
+mysql --protocol=TCP -h127.0.0.1 -P14306 -uroot movie_demo < sql2023/movie.sql
+unset MYSQL_PWD
+```
+
+Bash 启动示例。空密码实例使用 `export MYSQL_PASSWORD=''`。
+
+```bash
+export DEMO_SCHEDULE_ENABLED=true
+scripts/start-all.sh --test-db-url 'jdbc:mysql://127.0.0.1:14306/movie_demo?serverTimezone=GMT%2B8'
+```
+
+PowerShell 启动示例。
+
+```powershell
+$env:DEMO_SCHEDULE_ENABLED = 'true'
+.\scripts\start-all.ps1 -TestDatabaseUrl 'jdbc:mysql://127.0.0.1:14306/movie_demo?serverTimezone=GMT%2B8'
+```
+
+Movie 启动时及运行中的每个北京时间整点补齐今天起 7 天的演示场次。每个有排片模板、正常启用且有可用座位的影厅每天最多补一场，座位图取自影厅布局。手动排片和已经生成的场次保留原状，重复启动或同时启动两个 Movie 实例不会重复插入。自动排片电影的上映日期保持在用户端「正在热映」的检索窗口内。已有订单、场次、座位和票房会继续保留。互动频繁时优先选后续日期的新场次。
+
+此功能默认关闭。显式开启时，Movie 会检查实际连接的库名必须为 `movie_demo`，其他库会拒绝开启。服务停机期间无需维护场次，下一次启动时自动补齐当前日期窗口。

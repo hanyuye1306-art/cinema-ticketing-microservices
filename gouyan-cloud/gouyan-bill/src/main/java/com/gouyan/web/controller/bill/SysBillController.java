@@ -6,8 +6,10 @@ import com.gouyan.system.domin.vo.SysBillVo;
 import com.gouyan.web.controller.bill.service.SysBillService;
 import com.gouyan.web.controller.bill.service.BillMovieQueryService;
 import com.gouyan.web.controller.bill.service.BillPaymentService;
+import com.gouyan.web.controller.bill.service.OrderPaymentExpiredException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -57,6 +59,11 @@ public class SysBillController extends BaseController {
     @PutMapping("/sysBill")
     public ResponseResult update(@RequestBody SysBillVo sysBillVo){
         return getResult(billPaymentService.updateBill(sysBillVo));
+    }
+
+    @ExceptionHandler(OrderPaymentExpiredException.class)
+    public ResponseResult paymentExpired(OrderPaymentExpiredException exception) {
+        return ResponseResult.error(HttpStatus.CONFLICT.value(), exception.getMessage());
     }
 
     @DeleteMapping("/sysBill/{ids}")

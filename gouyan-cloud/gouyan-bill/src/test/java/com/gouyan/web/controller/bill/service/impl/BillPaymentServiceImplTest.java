@@ -8,9 +8,13 @@ import com.gouyan.system.domin.vo.SysBillVo;
 import com.gouyan.system.mapper.SysBillMapper;
 import com.gouyan.system.mapper.SharedMovieMapper;
 import com.gouyan.system.mapper.SysSessionMapper;
+import com.gouyan.web.controller.bill.service.OrderPaymentExpiredException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+
+import java.time.Instant;
+import java.util.Date;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -18,6 +22,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class BillPaymentServiceImplTest {
@@ -55,6 +60,20 @@ class BillPaymentServiceImplTest {
 
         verify(billMapper, never()).update(any(SysBill.class));
         verify(movieMapper, never()).update(any(SysMovie.class));
+    }
+
+    @Test
+    void expiredUnpaidBillReturnsBusinessErrorBeforeAnyWrite() {
+        SysBill persisted = bill(1L, false, 10L, "[\"1排1号\"]");
+        persisted.setBillDate(Date.from(Instant.now().minusSeconds(16 * 60)));
+        when(billMapper.findByIdForUpdate(1L)).thenReturn(persisted);
+
+        OrderPaymentExpiredException error = assertThrows(OrderPaymentExpiredException.class,
+                () -> paymentService.updateBill(paymentRequest(1L, null)));
+
+        assertEquals("订单已超过15分钟支付时限，请重新下单", error.getMessage());
+        verify(billMapper, never()).update(any(SysBill.class));
+        verifyNoInteractions(sessionMapper, movieMapper);
     }
 
     @Test

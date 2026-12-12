@@ -12,6 +12,7 @@ import com.gouyan.system.mapper.SysBillMapper;
 import com.gouyan.system.mapper.SharedMovieMapper;
 import com.gouyan.system.mapper.SysSessionMapper;
 import com.gouyan.web.controller.bill.service.BillPaymentService;
+import com.gouyan.web.controller.bill.service.OrderPaymentExpiredException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -69,7 +70,7 @@ public class BillPaymentServiceImpl implements BillPaymentService {
         }
         if (persistedBill.getBillDate() != null
                 && new Date().getTime() - persistedBill.getBillDate().getTime() > 15 * 60 * 1000L) {
-            throw new IllegalStateException("订单已超过15分钟支付时限，请重新下单");
+            throw new OrderPaymentExpiredException();
         }
 
         SysSession session = sysSessionMapper.findOneForUpdate(persistedBill.getSessionId());

@@ -128,11 +128,12 @@ export default {
       if (this.paying) return
       this.paying = true
       try {
-        this.billInfo.billState = true
-        // 服务端在事务中校验并锁定座位，前端不再提交可被篡改的整份座位图。
-        const { data: res } = await axios.put('sysBill', {sysBill: this.billInfo})
+        const { data: res } = await axios.put('sysBill', {
+          sysBill: { billId: this.billInfo.billId, billState: true }
+        })
         if(res.code !== 200) return this.$message.error(res.msg || '支付失败')
 
+        this.billInfo.billState = true
         this.state = true
         this.$alert('支付成功！您可以前往个人中心查看订单信息', '支付通知', {
           confirmButtonText: '我知道了',
