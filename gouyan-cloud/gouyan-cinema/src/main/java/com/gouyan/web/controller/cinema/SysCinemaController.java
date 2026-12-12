@@ -4,8 +4,8 @@ import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysCinema;
 import com.gouyan.system.domin.SysSession;
 import com.gouyan.system.domin.vo.SysCinemaVo;
-import com.gouyan.system.service.impl.SysCinemaServiceImpl;
-import com.gouyan.system.service.impl.SysSessionServiceImpl;
+import com.gouyan.web.controller.cinema.service.SysCinemaService;
+import com.gouyan.system.service.SysSessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -17,10 +17,10 @@ import java.util.List;
 public class SysCinemaController extends BaseController {
 
     @Autowired
-    private SysCinemaServiceImpl sysCinemaService;
+    private SysCinemaService sysCinemaService;
 
     @Autowired
-    private SysSessionServiceImpl sysSessionService;
+    private SysSessionService sysSessionService;
 
     // Spring MVC 将查询参数绑定到 SysCinemaVo，Controller 初始化分页并交给 Service 查询。
     @GetMapping("/sysCinema")

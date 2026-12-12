@@ -72,28 +72,28 @@
         select * from sys_role where role_id = #{id}
     </select>
 
-    <update id="add" parameterType="SysRole">
+    <insert id="add" parameterType="SysRole">
         insert into sys_role(role_name, role_desc) values(#{roleName}, #{roleDesc})
-    </update>
+    </insert>
 
     <update id="update" parameterType="SysRole">
         update sys_role set role_name = #{roleName}, role_desc = #{roleDesc} where role_id = #{roleId}
     </update>
 
-    <update id="delete" parameterType="Long">
+    <delete id="delete" parameterType="Long">
         delete from sys_role where role_id = #{id}
-    </update>
+    </delete>
 
 
     <!-- 分配权限 -->
-    <update id="addRight">
+    <insert id="addRight">
         insert into sys_role_resource values(#{roleId}, #{resourceId})
-    </update>
+    </insert>
 
     <!-- 删除权限 -->
-    <update id="deleteRight">
+    <delete id="deleteRight">
         delete from sys_role_resource where role_id = #{roleId} and resource_id = #{resourceId}
-    </update>
+    </delete>
 
     <!-- 查询指定role的所有权限id -->
     <select id="findAllRights" resultType="Long" parameterType="Long">

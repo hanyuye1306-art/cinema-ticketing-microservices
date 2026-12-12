@@ -36,7 +36,7 @@
         select * from sys_user where user_name = #{userName}
     </select>
 
-    <update id="add" parameterType="SysUser">
+    <insert id="add" parameterType="SysUser">
         <!-- 将添加后的主键id传回原对象 -->
         <selectKey keyProperty="userId" keyColumn="user_id" resultType="long" order="AFTER">
             select last_insert_id();
@@ -62,7 +62,7 @@
         <if test="information != null and information != ''" >#{information},</if>
         <if test="roleId != null and roleId != 0">#{roleId}, </if>
         #{sex})
-    </update>
+    </insert>
 
     <update id="update" parameterType="SysUser">
         update sys_user set
@@ -83,9 +83,9 @@
         where user_id = #{userId} and email = #{email}
     </update>
 
-    <update id="delete" parameterType="Long">
+    <delete id="delete" parameterType="Long">
         delete from sys_user where user_id = #{id}
-    </update>
+    </delete>
 
     <resultMap id="loginUserMap" type="LoginUser">
         <id property="sysUser.userId" column="user_id"></id>

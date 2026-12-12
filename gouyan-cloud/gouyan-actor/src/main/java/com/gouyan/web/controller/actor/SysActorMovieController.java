@@ -2,7 +2,7 @@ package com.gouyan.web.controller.actor;
 
 import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysActorMovie;
-import com.gouyan.system.service.impl.SysActorMovieServiceImpl;
+import com.gouyan.system.service.SysActorMovieService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 public class SysActorMovieController extends BaseController {
 
     @Autowired
-    private SysActorMovieServiceImpl sysActorMovieService;
+    private SysActorMovieService sysActorMovieService;
 
     // 读取电影、演员和角色之间的关联；查询条件由 URL 绑定到 SysActorMovie。
     @GetMapping("/sysActorMovie")

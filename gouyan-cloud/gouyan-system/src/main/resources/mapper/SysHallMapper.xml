@@ -26,9 +26,9 @@
         select * from sys_hall where cinema_id = #{cinemaId} and hall_id = #{hallId}
     </select>
 
-    <update id="add" parameterType="SysHall">
+    <insert id="add" parameterType="SysHall">
         insert into sys_hall values (#{cinemaId}, #{hallId}, #{hallName}, #{hallCategoryId}, #{rowStart}, #{rowNums}, #{seatNumsRow}, #{seatNums}, #{seatState}, #{hallState})
-    </update>
+    </insert>
 
     <update id="update" parameterType="SysHall">
         update sys_hall set
@@ -43,8 +43,8 @@
         where cinema_id = #{cinemaId} and hall_id = #{hallId}
     </update>
 
-    <update id="delete" parameterType="SysHall">
+    <delete id="delete" parameterType="SysHall">
         delete from sys_hall where cinema_id = #{cinemaId} and hall_id  = #{hallId}
-    </update>
+    </delete>
 
 </mapper>

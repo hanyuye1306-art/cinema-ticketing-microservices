@@ -12,20 +12,20 @@
         select * from sys_movie_area where movie_area_id = #{id}
     </select>
 
-    <update id="add" parameterType="SysMovieArea">
+    <insert id="add" parameterType="SysMovieArea">
         <!-- 将添加后的主键id传回原对象 -->
         <selectKey keyProperty="movieAreaId" keyColumn="movie_area_id" resultType="long" order="AFTER">
             select last_insert_id();
         </selectKey>
         insert into sys_movie_area(movie_area_name) values(#{movieAreaName})
-    </update>
+    </insert>
 
     <update id="update" parameterType="SysMovieAge">
         update sys_movie_area set movie_area_name = #{movieAreaName} where movie_area_id = #{movieAreaId}
     </update>
 
-    <update id="delete" parameterType="Long">
+    <delete id="delete" parameterType="Long">
         delete from sys_movie_area where movie_area_id = #{movieAreaId}
-    </update>
+    </delete>
 
 </mapper>

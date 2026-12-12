@@ -12,20 +12,20 @@
         select * from sys_cinema_brand where cinema_brand_id = #{id}
     </select>
 
-    <update id="add" parameterType="SysCinemaBrand">
+    <insert id="add" parameterType="SysCinemaBrand">
         <!-- 将添加后的主键id传回原对象 -->
         <selectKey keyProperty="cinemaBrandId" keyColumn="cinema_brand_id" resultType="long" order="AFTER">
             select last_insert_id();
         </selectKey>
         insert into sys_cinema_brand(cinema_brand_name) values(#{cinemaBrandName})
-    </update>
+    </insert>
 
     <update id="update" parameterType="SysCinemaBrand">
         update sys_cinema_brand set cinema_brand_name = #{cinemaBrandName} where cinema_brand_id = #{cinemaBrandId}
     </update>
 
-    <update id="delete" parameterType="Long">
+    <delete id="delete" parameterType="Long">
         delete from sys_cinema_brand where cinema_brand_id = #{id}
-    </update>
+    </delete>
 
 </mapper>

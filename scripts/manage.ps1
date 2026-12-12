@@ -27,7 +27,7 @@ Get-Content -LiteralPath (Join-Path $PSScriptRoot 'services.tsv') -Encoding UTF8
         $manifest[$name] = [pscustomobject]@{
             Name=$name; Port=[int]$port; Depends=@($depends -split ',' | Where-Object { $_ })
             App=$app; Front=$front; Directory=$directory; Flags=$flags.Trim(); Mode=$mode
-            Database=$databaseService
+            Database=$databaseService; PortFromProfile=($component -eq 'gouyan-movie')
             Jar=(Join-Path $directory "target\$component-0.0.1-SNAPSHOT-exec.jar")
             Record=(Join-Path $runtime "$name.windows.json"); Log=(Join-Path $runtime "$name.log")
         }
@@ -161,7 +161,8 @@ function Start-ServiceProcess($entry) {
     } else {
         $executable = 'java.exe'
         $databaseArgument = if ($entry.Database) { " --spring.datasource.druid.url=`"$databaseUrl`"" } else { '' }
-        $arguments = "-jar `"$($entry.Jar)`" --server.port=$($entry.Port) $($entry.Flags)$databaseArgument"
+        $portArgument = if ($entry.PortFromProfile) { '' } else { " --server.port=$($entry.Port)" }
+        $arguments = "-jar `"$($entry.Jar)`"$portArgument $($entry.Flags)$databaseArgument"
     }
     if ($entry.Name -eq 'auth') {
         . (Join-Path $PSScriptRoot 'mail-env.ps1')

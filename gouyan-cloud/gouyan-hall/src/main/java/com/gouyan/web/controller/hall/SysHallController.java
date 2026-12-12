@@ -4,8 +4,8 @@ import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysHall;
 import com.gouyan.system.domin.SysSession;
 import com.gouyan.system.domin.vo.SysSessionVo;
-import com.gouyan.system.service.impl.SysHallServiceImpl;
-import com.gouyan.system.service.impl.SysSessionServiceImpl;
+import com.gouyan.web.controller.hall.service.SysHallService;
+import com.gouyan.system.service.SysSessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
@@ -20,10 +20,10 @@ public class SysHallController extends BaseController {
     private com.gouyan.system.service.impl.AdminDeleteGuard adminDeleteGuard;
 
     @Autowired
-    private SysHallServiceImpl sysHallService;
+    private SysHallService sysHallService;
 
     @Autowired
-    private SysSessionServiceImpl sysSessionService;
+    private SysSessionService sysSessionService;
 
     @GetMapping("/sysHall")
     public ResponseResult findAll(SysHall sysHall){

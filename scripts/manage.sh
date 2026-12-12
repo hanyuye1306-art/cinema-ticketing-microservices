@@ -225,7 +225,9 @@ launch() {
   else
     directory=$root/gouyan-cloud/$component
     # Manifest arguments are whitespace-delimited flags; paths are separate array items.
-    command=(java "-Dgouyan.runtime=$runtime/$name.run" -jar "$jar" "--server.port=$port" $args)
+    command=(java "-Dgouyan.runtime=$runtime/$name.run" -jar "$jar")
+    if [[ $component != gouyan-movie ]]; then command+=("--server.port=$port"); fi
+    command+=($args)
     if database_service; then command+=("--spring.datasource.druid.url=$db_url"); fi
   fi
   (( began = SECONDS + 1 ))

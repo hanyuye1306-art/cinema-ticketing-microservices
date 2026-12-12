@@ -2,7 +2,7 @@ package com.gouyan.web.controller.auth;
 
 import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysUserHobby;
-import com.gouyan.system.service.impl.SysUserHobbyServiceImpl;
+import com.gouyan.system.service.SysUserHobbyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -13,7 +13,7 @@ import java.util.List;
 public class SysUserHobbyController extends BaseController {
 
     @Autowired
-    SysUserHobbyServiceImpl sysUserHobbyService;
+    SysUserHobbyService sysUserHobbyService;
 
     @GetMapping("/sysUserHobby")
     public ResponseResult findAll(){

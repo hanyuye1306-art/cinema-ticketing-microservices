@@ -6,7 +6,7 @@ import com.gouyan.system.domin.SysMovie;
 import com.gouyan.system.domin.SysSession;
 import com.gouyan.system.domin.vo.SysBillVo;
 import com.gouyan.system.mapper.SysBillMapper;
-import com.gouyan.system.mapper.SysMovieMapper;
+import com.gouyan.system.mapper.SharedMovieMapper;
 import com.gouyan.system.mapper.SysSessionMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,14 +24,14 @@ class BillPaymentServiceImplTest {
 
     private SysBillMapper billMapper;
     private SysSessionMapper sessionMapper;
-    private SysMovieMapper movieMapper;
+    private SharedMovieMapper movieMapper;
     private BillPaymentServiceImpl paymentService;
 
     @BeforeEach
     void setUp() {
         billMapper = mock(SysBillMapper.class);
         sessionMapper = mock(SysSessionMapper.class);
-        movieMapper = mock(SysMovieMapper.class);
+        movieMapper = mock(SharedMovieMapper.class);
         paymentService = new BillPaymentServiceImpl(billMapper, sessionMapper, movieMapper);
     }
 

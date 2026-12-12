@@ -3,7 +3,7 @@ package com.gouyan.web.controller.actor;
 import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysActor;
 import com.gouyan.system.domin.SysMovie;
-import com.gouyan.system.service.impl.SysActorServiceImpl;
+import com.gouyan.web.controller.actor.service.SysActorService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -14,7 +14,7 @@ import java.util.List;
 @RestController
 public class SysActorController extends BaseController {
     @Autowired
-    private SysActorServiceImpl sysActorService;
+    private SysActorService sysActorService;
 
     /**
      * 将演员筛选条件交给服务层，并返回分页结果。

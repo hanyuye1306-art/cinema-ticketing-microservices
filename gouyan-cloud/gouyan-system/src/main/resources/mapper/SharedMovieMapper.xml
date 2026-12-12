@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gouyan.system.mapper.SharedMovieMapper">
+
+    <resultMap id="SysMovieResult" type="SysMovie">
+        <id property="movieId" column="movie_id"></id>
+        <result property="movieAreaId" column="movie_area_id"></result>
+        <result property="movieAgeId" column="movie_age_id"></result>
+        <association property="sysMovieArea" column="movie_area_id" select="com.gouyan.system.mapper.SysMovieAreaMapper.findById"></association>
+        <association property="sysMovieAge" column="movie_age_id" select="com.gouyan.system.mapper.SysMovieAgeMapper.findById"></association>
+        <collection property="movieCategoryList" column="movie_id" select="com.gouyan.system.mapper.SysMovieCategoryMapper.findByMovieId"></collection>
+    </resultMap>
+
+    <resultMap id="CinemaMovieMap" type="SysMovie">
+        <id property="movieId" column="movie_id"></id>
+        <result property="movieNameCn" column="movie_name_cn"></result>
+        <result property="movieNameEn" column="movie_name_en"></result>
+        <result property="movieLength" column="movie_length"></result>
+        <result property="moviePoster" column="movie_poster"></result>
+        <result property="movieAreaId" column="movie_area_id"></result>
+        <result property="movieAgeId" column="movie_age_id"></result>
+        <result property="releaseDate" column="release_date"></result>
+        <result property="movieScore" column="movie_score"></result>
+        <result property="movieBoxOffice" column="movie_box_office"></result>
+        <result property="movieRateNum" column="movie_rate_num"></result>
+        <result property="movieIntroduction" column="movie_introduction"></result>
+        <result property="moviePictures" column="movie_pictures"></result>
+        <association property="sysMovieArea" column="movie_area_id" select="com.gouyan.system.mapper.SysMovieAreaMapper.findById"></association>
+        <association property="sysMovieAge" column="movie_age_id" select="com.gouyan.system.mapper.SysMovieAgeMapper.findById"></association>
+        <collection property="movieCategoryList" ofType="SysMovieCategory" column="movie_id" select="com.gouyan.system.mapper.SysMovieCategoryMapper.findByMovieId"></collection>
+        <collection property="majorActorNameList" ofType="String" column="movie_id" select="com.gouyan.system.mapper.SysActorMapper.findaMajorActorNames"></collection>
+    </resultMap>
+
+    <sql id="findByIdSql">
+        select * from sys_movie where movie_id = #{id}
+    </sql>
+
+    <select id="findById" resultMap="SysMovieResult" parameterType="long">
+        <include refid="findByIdSql"/>
+    </select>
+
+    <sql id="findByCinemaIdSql">
+        select distinct sm.* from sys_movie sm
+        join sys_session ss on sm.movie_id = ss.movie_id
+        where ss.cinema_id = #{id} and ss.session_date &gt;= CURDATE() and ss.session_date &lt; ADDDATE(curdate(),20)
+    </sql>
+
+    <select id="findByCinemaId" parameterType="Long" resultMap="CinemaMovieMap">
+        <include refid="findByCinemaIdSql"/>
+    </select>
+    <sql id="findOneSql">
+        select * from sys_movie where movie_id = #{id}
+    </sql>
+
+    <select id="findOne" resultType="SysMovie" parameterType="long">
+        <include refid="findOneSql"/>
+    </select>
+    <sql id="updateSql">
+        update sys_movie
+        set
+        <if test=" movieNameCn != null and movieNameCn != ''">movie_name_cn = #{movieNameCn},</if>
+        <if test=" movieNameEn != null and movieNameEn != ''">movie_name_en = #{movieNameEn},</if>
+        <if test=" movieLength != null and movieLength != 0">movie_length = #{movieLength},</if>
+        <if test=" moviePoster != null and moviePoster != ''">movie_poster = #{moviePoster},</if>
+        <if test=" movieAreaId != null and movieAreaId != 0">movie_area_id = #{movieAreaId},</if>
+        <if test=" movieIntroduction != null and movieIntroduction != ''">movie_introduction = #{movieIntroduction},</if>
+        <if test=" releaseDate != null">release_date = #{releaseDate},</if>
+        <if test=" movieScore != null">movie_score = #{movieScore},</if>
+        <if test=" movieBoxOffice != null">movie_box_office = #{movieBoxOffice},</if>
+        <if test=" movieRateNum != null">movie_rate_num = #{movieRateNum},</if>
+        <if test=" moviePictures != null and moviePictures != ''">movie_pictures = #{moviePictures},</if>
+        <if test=" movieAgeId == null or movieAgeId == 0">movie_age_id = 1 </if>
+        <if test="movieAgeId != null and movieAgeId != 0">movie_age_id = #{movieAgeId} </if>
+        where movie_id = #{movieId}
+    </sql>
+
+    <update id="update" parameterType="SysMovie">
+        <include refid="updateSql"/>
+    </update>
+</mapper>

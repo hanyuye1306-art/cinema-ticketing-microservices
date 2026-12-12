@@ -12,7 +12,7 @@
 
 > 正常开发和答辩固定连接已有的 `127.0.0.1:3306/movie`，启动脚本不会初始化或导入数据库。必须通过 `MYSQL_PASSWORD` 提供密码（空密码也需显式设置），禁止硬编码。
 
-使用 Java 11、Maven、Node.js 和运行中的 MySQL。脚本首次构建可执行 JAR，后续按源码状态复用产物。同一份 Movie JAR 用于 9010 和 9011，同一份 Eureka JAR 用于 7001 和 7002。
+使用 Java 11、Maven、Node.js 和运行中的 MySQL。脚本首次构建可执行 JAR，后续按源码状态复用产物。同一份 Movie JAR 使用 `movie-a`（9010）和 `movie-b`（9011）两个 Profile，同一份 Eureka JAR 用于 7001 和 7002。
 
 | 操作 | macOS / Linux | Windows PowerShell 5.1 |
 | --- | --- | --- |
@@ -302,31 +302,19 @@
 |   |   |   |   |   |   |   |   |   |   |   +- GouyanHallApplicationTests.java -- 影厅管理应用测试类
 |   |   |   +- target -- 存放编译生成的.class文件和打包生成的.jar文件
 |   |   +- gouyan-movie -- 电影管理模块
-|   |   |   +- .mvn -- Maven Wrapper的配置目录
-|   |   |   |   +- wrapper -- 存放Maven Wrapper的JAR文件和配置文件
-|   |   |   |   |   +- maven-wrapper.jar -- Maven Wrapper的JAR文件
-|   |   |   |   |   +- maven-wrapper.properties -- Maven Wrapper的配置文件
-|   |   |   +- gouyan-movie.iml -- IDEA项目文件
-|   |   |   +- pom.xml -- Maven项目配置文件
-|   |   |   +- src -- 项目源代码
-|   |   |   |   +- main
-|   |   |   |   |   +- java
-|   |   |   |   |   |   +- com
-|   |   |   |   |   |   |   +- gouyan
-|   |   |   |   |   |   |   |   +- web -- 
-|   |   |   |   |   |   |   |   |   +- controller -- 
-|   |   |   |   |   |   |   |   |   |   +- movie -- 电影相关的控制器
-|   |   |   |   |   |   |   |   |   |   |   +- BaseController.java -- 电影管理基础控制器
-|   |   |   |   |   |   |   |   |   |   |   +- GouyanMovieApplication.java -- 电影管理应用主类
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieAgeController.java -- 电影年龄控制器
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieAreaController.java -- 电影地区控制器
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieCategoryController.java -- 电影类别控制器
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieCommentController.java -- 电影评论控制器
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieController.java -- 电影控制器
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieRuntimeController.java -- 电影时长控制器
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieToCategoryController.java -- 电影与类别关联控制器
-|   |   |   |   |   +- resources -- 项目资源文件
-|   |   |   +- target -- 存放编译生成的.class文件和打包生成的.jar文件
+|   |   |   +- pom.xml
+|   |   |   +- src/main/java/com/gouyan/movie
+|   |   |   |   +- GouyanMovieApplication.java
+|   |   |   |   +- controller -- 电影接口
+|   |   |   |   +- service -- 业务接口及实现
+|   |   |   |   +- dao -- 电影数据访问
+|   |   |   |   +- entity -- 电影模块查询对象
+|   |   |   |   +- mapper -- 电影、评论和类别关联的 Mapper 接口
+|   |   |   +- src/main/resources
+|   |   |   |   +- application.yml -- 公共配置，包含 druid
+|   |   |   |   +- application-movie-a.yml -- 9010
+|   |   |   |   +- application-movie-b.yml -- 9011
+|   |   |   |   +- mapper -- CRUD SQL 和关联映射
 |   |   +- gouyan-system -- 系统管理模块
 |   |   |   +- .DS_Store -- Mac系统文件，存储文件夹的自定义属性
 |   |   |   +- .gitignore -- Git版本控制系统的忽略文件配置
@@ -364,8 +352,6 @@
 |   |   |   |   |   |   |   |   |   |   +- vo -- 存放系统管理相关的视图对象
 |   |   |   |   |   |   |   |   |   |   |   +- SysBillVo.java -- 账单视图对象
 |   |   |   |   |   |   |   |   |   |   |   +- SysCinemaVo.java -- 影院视图对象
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieChartsVo.java -- 电影图表视图对象
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieVo.java -- 电影视图对象
 |   |   |   |   |   |   |   |   |   |   |   +- SysSessionVo.java -- 系统会话视图对象
 |   |   |   |   |   |   |   |   |   |   |   +- SysUserVo.java -- 用户视图对象
 |   |   |   |   |   |   |   |   |   +- mapper -- 存放系统管理相关的数据访问对象
@@ -381,10 +367,8 @@
 |   |   |   |   |   |   |   |   |   |   +- SysMovieAgeMapper.java -- 电影年龄数据访问对象
 |   |   |   |   |   |   |   |   |   |   +- SysMovieAreaMapper.java -- 电影地区数据访问对象
 |   |   |   |   |   |   |   |   |   |   +- SysMovieCategoryMapper.java -- 电影类别数据访问对象
-|   |   |   |   |   |   |   |   |   |   +- SysMovieCommentMapper.java -- 电影评论数据访问对象
-|   |   |   |   |   |   |   |   |   |   +- SysMovieMapper.java -- 电影数据访问对象
+|   |   |   |   |   |   |   |   |   |   +- SharedMovieMapper.java -- 场次、影院和支付共用的电影语句
 |   |   |   |   |   |   |   |   |   |   +- SysMovieRuntimeMapper.java -- 电影时长数据访问对象
-|   |   |   |   |   |   |   |   |   |   +- SysMovieToCategoryMapper.java -- 电影与类别关联数据访问对象
 |   |   |   |   |   |   |   |   |   |   +- SysResourceMapper.java -- 系统资源数据访问对象
 |   |   |   |   |   |   |   |   |   |   +- SysRoleMapper.java -- 系统角色数据访问对象
 |   |   |   |   |   |   |   |   |   |   +- SysSessionMapper.java -- 系统会话数据访问对象
@@ -394,43 +378,19 @@
 |   |   |   |   |   |   |   |   |   |   +- impl -- 存放系统管理相关的服务接口实现
 |   |   |   |   |   |   |   |   |   |   |   +- SysActorMovieServiceImpl.java -- 演员与电影关联服务实现
 |   |   |   |   |   |   |   |   |   |   |   +- SysActorRoleServiceImpl.java -- 演员与角色关联服务实现
-|   |   |   |   |   |   |   |   |   |   |   +- SysActorServiceImpl.java -- 演员服务实现
-|   |   |   |   |   |   |   |   |   |   |   +- SysBillServiceImpl.java -- 账单服务实现
 |   |   |   |   |   |   |   |   |   |   |   +- SysCinemaAreaServiceImpl.java -- 影院区域服务实现
 |   |   |   |   |   |   |   |   |   |   |   +- SysCinemaBrandServiceImpl.java -- 影院品牌服务实现
-|   |   |   |   |   |   |   |   |   |   |   +- SysCinemaServiceImpl.java -- 影院服务实现
 |   |   |   |   |   |   |   |   |   |   |   +- SysHallCategoryServiceImpl.java -- 影厅类别服务实现
-|   |   |   |   |   |   |   |   |   |   |   +- SysHallServiceImpl.java -- 影厅服务实现
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieAgeServiceImpl.java -- 电影年龄服务实现
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieAreaServiceImpl.java -- 电影地区服务实现
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieCategoryServiceImpl.java -- 电影类别服务实现
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieCommentServiceImpl.java -- 电影评论服务实现
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieRuntimeServiceImpl.java -- 电影时长服务实现
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieServiceImpl.java -- 电影服务实现
-|   |   |   |   |   |   |   |   |   |   |   +- SysMovieToCategoryServiceImpl.java -- 电影与类别关联服务实现
 |   |   |   |   |   |   |   |   |   |   |   +- SysResourceServiceImpl.java -- 系统资源服务实现
-|   |   |   |   |   |   |   |   |   |   |   +- SysRoleServiceImpl.java -- 系统角色服务实现
 |   |   |   |   |   |   |   |   |   |   |   +- SysSessionServiceImpl.java -- 系统会话服务实现
 |   |   |   |   |   |   |   |   |   |   |   +- SysUserHobbyServiceImpl.java -- 用户爱好服务实现
 |   |   |   |   |   |   |   |   |   |   |   +- SysUserServiceImpl.java -- 系统用户服务实现
 |   |   |   |   |   |   |   |   |   |   +- SysActorMovieService.java -- 演员与电影关联服务接口
 |   |   |   |   |   |   |   |   |   |   +- SysActorRoleService.java -- 演员与角色关联服务接口
-|   |   |   |   |   |   |   |   |   |   +- SysActorService.java -- 演员服务接口
-|   |   |   |   |   |   |   |   |   |   +- SysBillService.java -- 账单服务接口
 |   |   |   |   |   |   |   |   |   |   +- SysCinemaAreaService.java -- 影院区域服务接口
 |   |   |   |   |   |   |   |   |   |   +- SysCinemaBrandService.java -- 影院品牌服务接口
-|   |   |   |   |   |   |   |   |   |   +- SysCinemaService.java -- 影院服务接口
 |   |   |   |   |   |   |   |   |   |   +- SysHallCategoryService.java -- 影厅类别服务接口
-|   |   |   |   |   |   |   |   |   |   +- SysHallService.java -- 影厅服务接口
-|   |   |   |   |   |   |   |   |   |   +- SysMovieAgeService.java -- 电影年龄服务接口
-|   |   |   |   |   |   |   |   |   |   +- SysMovieAreaService.java -- 电影地区服务接口
-|   |   |   |   |   |   |   |   |   |   +- SysMovieCategoryService.java -- 电影类别服务接口
-|   |   |   |   |   |   |   |   |   |   +- SysMovieCommentService.java -- 电影评论服务接口
-|   |   |   |   |   |   |   |   |   |   +- SysMovieRuntimeService.java -- 电影时长服务接口
-|   |   |   |   |   |   |   |   |   |   +- SysMovieService.java -- 电影服务接口
-|   |   |   |   |   |   |   |   |   |   +- SysMovieToCategoryService.java -- 电影和类别关联关系服务接口
 |   |   |   |   |   |   |   |   |   |   +- SysResourceService.java -- 系统资源服务接口
-|   |   |   |   |   |   |   |   |   |   +- SysRoleService.java -- 系统角色服务接口
 |   |   |   |   |   |   |   |   |   |   +- SysSessionService.java -- 用户会话服务接口
 |   |   |   |   |   |   |   |   |   |   +- SysUserHobbyService.java -- 用户爱好服务接口
 |   |   |   |   |   |   |   |   |   |   +- SysUserService.java -- 系统用户服务接口

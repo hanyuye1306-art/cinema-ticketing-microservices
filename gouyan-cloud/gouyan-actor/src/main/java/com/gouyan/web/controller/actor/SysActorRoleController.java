@@ -2,7 +2,7 @@ package com.gouyan.web.controller.actor;
 
 import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysActorRole;
-import com.gouyan.system.service.impl.SysActorRoleServiceImpl;
+import com.gouyan.system.service.SysActorRoleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +16,7 @@ import java.util.List;
 public class SysActorRoleController extends BaseController {
 
     @Autowired
-    SysActorRoleServiceImpl sysActorRoleService;
+    SysActorRoleService sysActorRoleService;
 
     @GetMapping("/sysActorRole")
     public ResponseResult findAll(){

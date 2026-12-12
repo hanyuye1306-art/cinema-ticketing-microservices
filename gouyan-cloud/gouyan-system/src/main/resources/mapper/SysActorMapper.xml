@@ -65,7 +65,7 @@
         select * from sys_actor where actor_id = #{id}
     </select>
 
-    <update id="add" parameterType="SysActor">
+    <insert id="add" parameterType="SysActor">
         <!-- 将添加后的主键id传回原对象 -->
         <selectKey keyProperty="actorId" keyColumn="actor_id" resultType="long" order="AFTER">
             select last_insert_id();
@@ -95,7 +95,7 @@
             <if test="actorInformation != null and actorInformation != ''">#{actorInformation},</if>
             #{actorGender}
         )
-    </update>
+    </insert>
 
     <update id="update" parameterType="SysActor">
         update sys_actor set
@@ -113,9 +113,9 @@
         where actor_id = #{actorId}
     </update>
     
-    <update id="delete" parameterType="long">
+    <delete id="delete" parameterType="long">
         delete from sys_actor where actor_id = #{id}
-    </update>
+    </delete>
     
     <select id="findActorById" parameterType="Long" resultMap="ActorMap">
         select a.*, m.*, ar.* from sys_actor a

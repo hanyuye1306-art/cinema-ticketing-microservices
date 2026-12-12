@@ -37,7 +37,7 @@
         <association property="user" column="user_id" select="com.gouyan.system.mapper.SysUserMapper.findById"></association>
         <association property="sysCinemaBrand" column="cinema_brand_id" select="com.gouyan.system.mapper.SysCinemaBrandMapper.findById"></association>
         <association property="sysCinemaArea" column="cinema_area_id" select="com.gouyan.system.mapper.SysCinemaAreaMapper.findById"></association>
-        <collection property="sysMovieList" ofType="SysMovie" column="cinema_id" select="com.gouyan.system.mapper.SysMovieMapper.findByCinemaId"></collection>
+        <collection property="sysMovieList" ofType="SysMovie" column="cinema_id" select="com.gouyan.system.mapper.SharedMovieMapper.findByCinemaId"></collection>
     </resultMap>
 
     <!--带条件查询的findAll-->
@@ -62,14 +62,14 @@
         select * from sys_cinema where cinema_id = #{cinemaId}
     </select>
 
-    <update id="add" parameterType="SysCinema">
+    <insert id="add" parameterType="SysCinema">
         <!-- 将添加后的主键id传回原对象 -->
-        <selectKey keyProperty="cinemaAreaId" keyColumn="cinema_area_id" resultType="long" order="AFTER">
+        <selectKey keyProperty="cinemaId" keyColumn="cinema_id" resultType="long" order="AFTER">
             select last_insert_id();
         </selectKey>
         insert into sys_cinema (cinema_name, cinema_brand_id, cinema_picture, is_ticket_changed, is_refunded, cinema_area_id, cinema_address, user_id, entry_date)
         values (#{cinemaName}, #{cinemaBrandId}, #{cinemaPicture}, #{isTicketChanged}, #{isRefunded}, #{cinemaAreaId}, #{cinemaAddress}, #{userId}, #{entryDate})
-    </update>
+    </insert>
 
     <update id="update" parameterType="SysCinema">
         update sys_cinema set
@@ -78,9 +78,9 @@
         where cinema_id = #{cinemaId}
     </update>
 
-    <update id="delete" parameterType="Long">
+    <delete id="delete" parameterType="Long">
         delete from sys_cinema where cinema_id = #{id}
-    </update>
+    </delete>
 
     <select id="findCinemaById" parameterType="Long" resultMap="SysCinemaMap">
         select * from sys_cinema where cinema_id = #{id}

@@ -9,7 +9,7 @@ import com.gouyan.system.domin.SysMovie;
 import com.gouyan.system.domin.SysSession;
 import com.gouyan.system.domin.vo.SysBillVo;
 import com.gouyan.system.mapper.SysBillMapper;
-import com.gouyan.system.mapper.SysMovieMapper;
+import com.gouyan.system.mapper.SharedMovieMapper;
 import com.gouyan.system.mapper.SysSessionMapper;
 import com.gouyan.web.controller.bill.service.BillPaymentService;
 import org.springframework.stereotype.Service;
@@ -26,11 +26,11 @@ public class BillPaymentServiceImpl implements BillPaymentService {
 
     private final SysBillMapper sysBillMapper;
     private final SysSessionMapper sysSessionMapper;
-    private final SysMovieMapper sysMovieMapper;
+    private final SharedMovieMapper sysMovieMapper;
 
     public BillPaymentServiceImpl(SysBillMapper sysBillMapper,
                                   SysSessionMapper sysSessionMapper,
-                                  SysMovieMapper sysMovieMapper) {
+                                  SharedMovieMapper sysMovieMapper) {
         this.sysBillMapper = sysBillMapper;
         this.sysSessionMapper = sysSessionMapper;
         this.sysMovieMapper = sysMovieMapper;

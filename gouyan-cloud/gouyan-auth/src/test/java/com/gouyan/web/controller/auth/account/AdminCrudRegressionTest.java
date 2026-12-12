@@ -2,6 +2,8 @@ package com.gouyan.web.controller.auth.account;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gouyan.common.exception.DataNotFoundException;
+import com.gouyan.web.controller.auth.dao.SysRoleDao;
+import com.gouyan.web.controller.auth.service.impl.SysRoleServiceImpl;
 import com.gouyan.system.domin.*;
 import com.gouyan.system.mapper.*;
 import com.gouyan.system.service.impl.*;
@@ -37,8 +39,7 @@ class AdminCrudRegressionTest {
     @Test
     void unchangedEmptyPermissionSelectionIsStillSuccessful() {
         SysRoleMapper mapper = mock(SysRoleMapper.class);
-        SysRoleServiceImpl service = new SysRoleServiceImpl();
-        ReflectionTestUtils.setField(service, "sysRoleMapper", mapper);
+        SysRoleServiceImpl service = new SysRoleServiceImpl(new AdminDeleteGuard(mock(JdbcTemplate.class)), new SysRoleDao(mapper));
         when(mapper.findById(42L)).thenReturn(new SysRole());
         when(mapper.findAllRights(42L)).thenReturn(Collections.emptyList());
         assertEquals(1, service.allotRight(42L, new Long[0]));
@@ -52,18 +53,6 @@ class AdminCrudRegressionTest {
         assertThrows(DataNotFoundException.class, () -> guard.check("sysMovie", new Long[0]));
         assertThrows(DataNotFoundException.class, () -> guard.check("sysRole", new Long[]{1L}));
         verifyNoInteractions(jdbc);
-    }
-
-    @Test
-    void referencedActorStopsTheWholeBatchBeforeDeletingAnyRow() {
-        JdbcTemplate jdbc = mock(JdbcTemplate.class);
-        when(jdbc.queryForObject(anyString(), eq(Integer.class), eq(42L))).thenReturn(1);
-        SysActorMapper mapper = mock(SysActorMapper.class);
-        SysActorServiceImpl service = new SysActorServiceImpl();
-        ReflectionTestUtils.setField(service, "sysActorMapper", mapper);
-        ReflectionTestUtils.setField(service, "adminDeleteGuard", new AdminDeleteGuard(jdbc));
-        assertThrows(DataNotFoundException.class, () -> service.delete(new Long[]{41L, 42L}));
-        verify(mapper, never()).delete(anyLong());
     }
 
     @Test

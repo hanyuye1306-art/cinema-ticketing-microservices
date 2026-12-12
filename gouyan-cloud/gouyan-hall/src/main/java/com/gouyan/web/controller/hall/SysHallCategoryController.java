@@ -2,7 +2,7 @@ package com.gouyan.web.controller.hall;
 
 import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysHallCategory;
-import com.gouyan.system.service.impl.SysHallCategoryServiceImpl;
+import com.gouyan.system.service.SysHallCategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -13,7 +13,7 @@ import java.util.List;
 @RestController
 public class SysHallCategoryController extends BaseController {
     @Autowired
-    private SysHallCategoryServiceImpl sysHallCategoryService;
+    private SysHallCategoryService sysHallCategoryService;
 
     @GetMapping("/sysHallCategory")
     public ResponseResult findAll(){

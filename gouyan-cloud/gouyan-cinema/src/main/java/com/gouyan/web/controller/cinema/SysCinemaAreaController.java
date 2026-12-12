@@ -2,7 +2,7 @@ package com.gouyan.web.controller.cinema;
 
 import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysCinemaArea;
-import com.gouyan.system.service.impl.SysCinemaAreaServiceImpl;
+import com.gouyan.system.service.SysCinemaAreaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -13,7 +13,7 @@ import java.util.List;
 public class SysCinemaAreaController extends BaseController {
 
     @Autowired
-    private SysCinemaAreaServiceImpl sysCinemaAreaService;
+    private SysCinemaAreaService sysCinemaAreaService;
 
     @GetMapping("/sysCinemaArea")
     public ResponseResult findAll(){

@@ -11,19 +11,19 @@
         select * from sys_movie_age where movie_age_id = #{id}
     </select>
 
-    <update id="add" parameterType="SysMovieAge">
+    <insert id="add" parameterType="SysMovieAge">
         <!-- 将添加后的主键id传回原对象 -->
         <selectKey keyProperty="movieAgeId" keyColumn="movie_age_id" resultType="long" order="AFTER">
             select last_insert_id();
         </selectKey>
         insert into sys_movie_age(movie_age_name) values(#{movieAgeName})
-    </update>
+    </insert>
 
     <update id="update" parameterType="SysMovieAge">
         update sys_movie_age set movie_age_name = #{movieAgeName} where movie_age_id = #{movieAgeId}
     </update>
 
-    <update id="delete" parameterType="Long">
+    <delete id="delete" parameterType="Long">
         delete from sys_movie_age where movie_age_id = #{movieAgeId}
-    </update>
+    </delete>
 </mapper>

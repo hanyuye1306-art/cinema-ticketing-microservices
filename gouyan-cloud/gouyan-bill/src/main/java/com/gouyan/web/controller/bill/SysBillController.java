@@ -3,7 +3,7 @@ package com.gouyan.web.controller.bill;
 import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysBill;
 import com.gouyan.system.domin.vo.SysBillVo;
-import com.gouyan.system.service.impl.SysBillServiceImpl;
+import com.gouyan.web.controller.bill.service.SysBillService;
 import com.gouyan.web.controller.bill.service.BillMovieQueryService;
 import com.gouyan.web.controller.bill.service.BillPaymentService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +16,7 @@ import java.util.List;
 public class SysBillController extends BaseController {
 
     @Autowired
-    private SysBillServiceImpl sysBillService;
+    private SysBillService sysBillService;
 
     @Autowired
     private BillMovieQueryService billMovieQueryService;

@@ -16,13 +16,13 @@
     </select>
 
     <!-- INSERT 依赖表的列顺序，三个值依次对应电影、演员和角色。 -->
-    <update id="add" parameterType="SysActorMovie">
+    <insert id="add" parameterType="SysActorMovie">
         insert into sys_actor_movie values (#{movieId}, #{actorId}, #{actorRoleId})
-    </update>
+    </insert>
 
     <!-- 按电影、演员和角色三列定位关联，保留同一演员在该电影中的其他角色。 -->
-    <update id="delete" parameterType="SysActorMovie">
+    <delete id="delete" parameterType="SysActorMovie">
         delete from sys_actor_movie where movie_id = #{movieId} and actor_id = #{actorId} and actor_role_id = #{actorRoleId}
-    </update>
+    </delete>
     
 </mapper>

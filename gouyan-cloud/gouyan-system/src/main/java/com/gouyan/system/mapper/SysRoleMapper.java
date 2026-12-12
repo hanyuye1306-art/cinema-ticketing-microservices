@@ -1,5 +1,6 @@
 package com.gouyan.system.mapper;
 
+import com.gouyan.system.domin.SysResource;
 import com.gouyan.system.domin.SysRole;
 import org.apache.ibatis.annotations.Param;
 
@@ -10,6 +11,7 @@ public interface SysRoleMapper {
     List<SysRole> findAll();
 
     SysRole findById(Long id);
+    List<SysResource> findByRoleId(Long id);
 
     int add(SysRole sysRole);
 

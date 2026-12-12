@@ -19,7 +19,7 @@
         <result property="seatNums" column="seat_nums"></result>
         <association property="sysCinema" column="cinema_id" select="com.gouyan.system.mapper.SysCinemaMapper.findById"></association>
         <association property="sysHall" column="{cinemaId=cinema_id, hallId=hall_id}" select="com.gouyan.system.mapper.SysHallMapper.findByCinemaIdAndHallId"></association>
-        <association property="sysMovie" column="movie_id" select="com.gouyan.system.mapper.SysMovieMapper.findById"></association>
+        <association property="sysMovie" column="movie_id" select="com.gouyan.system.mapper.SharedMovieMapper.findById"></association>
         <association property="sysMovieRuntime" column="movie_runtime_id" select="com.gouyan.system.mapper.SysMovieRuntimeMapper.findById"></association>
     </resultMap>
 
@@ -80,7 +80,7 @@
         select * from sys_session where session_id = #{id} for update
     </select>
 
-    <update id="add" parameterType="SysSession">
+    <insert id="add" parameterType="SysSession">
         <!-- 将添加后的主键id传回原对象 -->
         <selectKey keyProperty="sessionId" keyColumn="session_id" resultType="long" order="AFTER">
             select last_insert_id();
@@ -94,7 +94,7 @@
             <if test="sessionTips != null and sessionTips != ''">#{sessionTips}, </if>
             #{sessionSeats}, #{seatNums}
         )
-    </update>
+    </insert>
 
     <update id="update" parameterType="SysSession">
         update sys_session
@@ -111,9 +111,9 @@
         where session_id = #{sessionId}
     </update>
 
-    <update id="delete" parameterType="long">
+    <delete id="delete" parameterType="long">
         delete from sys_session where session_id = #{sessionId}
-    </update>
+    </delete>
 
     <select id="findByCinemaAndMovie" resultMap="SysSessionMap">
         select ss.*, sh.* from sys_movie sm

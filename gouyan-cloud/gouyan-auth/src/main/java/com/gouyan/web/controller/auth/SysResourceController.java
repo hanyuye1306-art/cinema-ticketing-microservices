@@ -2,7 +2,7 @@ package com.gouyan.web.controller.auth;
 
 import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysResource;
-import com.gouyan.system.service.impl.SysResourceServiceImpl;
+import com.gouyan.system.service.SysResourceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -13,7 +13,7 @@ import java.util.List;
 public class SysResourceController extends BaseController {
 
     @Autowired
-    SysResourceServiceImpl sysResourceService;
+    SysResourceService sysResourceService;
 
     @GetMapping("/sysResource")
     public ResponseResult findAll(){

@@ -7,7 +7,7 @@ import com.gouyan.common.utils.JwtUtil;
 import com.gouyan.system.domin.LoginUser;
 import com.gouyan.system.domin.SysUser;
 import com.gouyan.system.domin.vo.SysUserVo;
-import com.gouyan.system.service.impl.SysUserServiceImpl;
+import com.gouyan.system.service.SysUserService;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.authc.AuthenticationException;
 import org.apache.shiro.authc.IncorrectCredentialsException;
@@ -26,7 +26,7 @@ import javax.validation.groups.Default;
 @RestController
 public class SysUserController extends BaseController {
     @Autowired
-    private SysUserServiceImpl sysUserService;
+    private SysUserService sysUserService;
 
     @GetMapping("/sysUser")
     public ResponseResult findAll(SysUser sysUser){

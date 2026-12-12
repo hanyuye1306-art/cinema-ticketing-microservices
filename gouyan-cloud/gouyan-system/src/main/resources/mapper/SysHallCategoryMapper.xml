@@ -18,20 +18,20 @@
         where sh.cinema_id= #{id}
     </select>
 
-    <update id="add" parameterType="SysHallCategory">
+    <insert id="add" parameterType="SysHallCategory">
         <!-- 将添加后的主键id传回原对象 -->
         <selectKey keyProperty="hallCategoryId" keyColumn="hall_category_id" resultType="long" order="AFTER">
             select last_insert_id();
         </selectKey>
         insert into sys_hall_category(hall_category_name) values(#{hallCategoryName})
-    </update>
+    </insert>
 
     <update id="update" parameterType="SysHallCategory">
         update sys_hall_category set hall_category_name = #{hallCategoryName} where hall_category_id = #{hallCategoryId}
     </update>
 
-    <update id="delete" parameterType="Long">
+    <delete id="delete" parameterType="Long">
         delete from sys_hall_category where hall_category_id = #{id}
-    </update>
+    </delete>
 
 </mapper>
