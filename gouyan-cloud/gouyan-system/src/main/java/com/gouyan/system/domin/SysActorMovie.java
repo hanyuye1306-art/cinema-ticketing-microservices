@@ -15,7 +15,6 @@ import java.io.Serializable;
 public class SysActorMovie implements Serializable {
 
     private static final long serialVersionUID = -4014768153428066842L;
-    private static final Long SerialVersionUID = 1L;
 
     private Long movieId;
 

@@ -4,7 +4,6 @@ import com.gouyan.common.exception.DataNotFoundException;
 import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysMovieComment;
 import com.gouyan.movie.service.SysMovieCommentService;
-import com.gouyan.movie.service.SysMovieService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -21,9 +20,6 @@ public class SysMovieCommentController extends BaseController {
 
     @Autowired
     private SysMovieCommentService sysMovieCommentService;
-
-    @Autowired
-    private SysMovieService sysMovieService;
 
     @GetMapping("/sysMovieComment")
     public ResponseResult findAll(){
