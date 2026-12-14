@@ -28,6 +28,13 @@ $base = 'http://127.0.0.1:8181'
 $buildStarted = $false
 $stopComplete = $false
 
+function Read-JsonResponse([string]$Route, [string[]]$RequestArgs = @()) {
+    $bodyFile = Join-Path $fixture 'response.json'
+    $status = curl.exe -sS --noproxy '*' --max-time 30 --output $bodyFile --write-out '%{http_code}' @RequestArgs "$base$Route"
+    if ($LASTEXITCODE -or $status -ne '200') { throw "HTTP $status for $Route; curl exit $LASTEXITCODE" }
+    return (Get-Content -LiteralPath $bodyFile -Raw -Encoding UTF8 | ConvertFrom-Json)
+}
+
 try {
     $init = Start-Process $mysqlServer.FullName -ArgumentList "--no-defaults --initialize-insecure --datadir=`"$dbDir`"" -PassThru -Wait -NoNewWindow -RedirectStandardError (Join-Path $fixture 'mysql-init.log')
     if ($init.ExitCode) {
@@ -62,21 +69,24 @@ try {
     & .\scripts\start-all.ps1 -Service $services -SkipBuild -Parallel 4 -TestDatabaseUrl 'jdbc:mysql://127.0.0.1:33306/movie_ci?useSSL=false&serverTimezone=GMT%2B8'
     Write-Host '[PASS] start-all.ps1 started both Eureka and Movie instances plus Auth, Bill and Gateway'
 
-    $login = Invoke-RestMethod -Uri "$base/sysUser/login" -Method Post -ContentType 'application/json' -Body '{"userName":"admin","password":"123456"}' -TimeoutSec 15
+    $loginFile = Join-Path $fixture 'login.json'
+    Set-Content -LiteralPath $loginFile -Value '{"userName":"admin","password":"123456"}' -Encoding ASCII -NoNewline
+    $login = Read-JsonResponse '/sysUser/login' @('-H','Content-Type: application/json','--data-binary',"@$loginFile")
     if ($login.code -ne 200 -or !$login.data.token) { throw "Login failed, application code: $($login.code)" }
-    $headers = @{Token = $login.data.token}
-    $movies = Invoke-RestMethod -Uri "$base/sysMovie?pageNum=1&pageSize=10" -Headers $headers -TimeoutSec 15
+    Write-Host '[PASS] gateway login returned a token'
+    $tokenArgs = @('-H', "Token: $($login.data.token)")
+    $movies = Read-JsonResponse '/sysMovie?pageNum=1&pageSize=10' $tokenArgs
     $movieId = $movies.data[0].movieId
     if ($movies.code -ne 200 -or !$movieId) { throw 'Movie list failed' }
-    $details = Invoke-RestMethod -Uri "$base/sysMovie/$movieId" -Headers $headers -TimeoutSec 15
-    $orderQuery = Invoke-RestMethod -Uri "$base/sysBill?pageNum=1&pageSize=10" -Headers $headers -TimeoutSec 15
-    $feign = Invoke-RestMethod -Uri "$base/sysBill/movie/$movieId" -Headers $headers -TimeoutSec 15
+    $details = Read-JsonResponse "/sysMovie/$movieId" $tokenArgs
+    $orderQuery = Read-JsonResponse '/sysBill?pageNum=1&pageSize=10' $tokenArgs
+    $feign = Read-JsonResponse "/sysBill/movie/$movieId" $tokenArgs
     if ($details.code -ne 200 -or $details.data.movieId -ne $movieId -or $orderQuery.code -ne 200 -or $feign.code -ne 200 -or $feign.data.movieId -ne $movieId) {
         throw 'Movie detail, order query or Feign request failed'
     }
     $instances = @(
         1..4 | ForEach-Object {
-            $reply = Invoke-RestMethod -Uri "$base/sysBill/ribbon/movie/$movieId" -Headers $headers -TimeoutSec 15
+            $reply = Read-JsonResponse "/sysBill/ribbon/movie/$movieId" $tokenArgs
             if ($reply.code -ne 200 -or $reply.data.movieId -ne $movieId) { throw 'Ribbon request failed' }
             $reply.servedBy
         }
@@ -87,20 +97,18 @@ try {
     $image = Get-ChildItem (Join-Path $root 'gouyan-cloud\gouyan-auth\src\main\resources\static\images\actor') -Filter '*.jpg' -Recurse -File | Select-Object -First 1
     $assetFolder = Join-Path $root 'gouyan-cloud\gouyan-auth\src\main\resources\static'
     $seedRoute = $image.FullName.Substring($assetFolder.Length).Replace('\','/')
-    $reply = curl.exe -fsS --max-time 15 -H "Token: $($headers.Token)" -F "file=@$($image.FullName);type=image/jpeg" "$base/upload/movie"
-    if ($LASTEXITCODE) { throw 'Image upload HTTP request failed' }
-    $upload = $reply | ConvertFrom-Json
+    $upload = Read-JsonResponse '/upload/movie' ($tokenArgs + @('-F',"file=@$($image.FullName);type=image/jpeg"))
     if ($upload.code -ne 200 -or !$upload.data.StartsWith('/images/movie/')) { throw 'Image upload application response failed' }
     $uploadFile = Join-Path $env:GOUYAN_UPLOAD_DIRECTORY ($upload.data.Substring('/images/'.Length))
     if (!(Test-Path -LiteralPath $uploadFile -PathType Leaf)) { throw 'Image was not stored in the temporary directory' }
     $download = Join-Path $fixture 'downloaded.jpg'
-    curl.exe -fsS --max-time 15 -o $download "$base$($upload.data)"
+    curl.exe -fsS --noproxy '*' --max-time 30 -o $download "$base$($upload.data)"
     if ($LASTEXITCODE -or (Get-FileHash $download).Hash -ne (Get-FileHash $image.FullName).Hash) { throw 'Downloaded image differs from upload' }
 
     $encodedPath = [Uri]::EscapeDataString([string]$upload.data)
-    $delete = Invoke-RestMethod -Uri "$base/upload/delete?filePath=$encodedPath" -Headers $headers -TimeoutSec 15
-    $removedStatus = curl.exe -sS --max-time 15 -o NUL -w '%{http_code}' "$base$($upload.data)"
-    $seedStatus = curl.exe -sS --max-time 15 -o NUL -w '%{http_code}' "$base$seedRoute"
+    $delete = Read-JsonResponse "/upload/delete?filePath=$encodedPath" $tokenArgs
+    $removedStatus = curl.exe -sS --noproxy '*' --max-time 30 -o NUL -w '%{http_code}' "$base$($upload.data)"
+    $seedStatus = curl.exe -sS --noproxy '*' --max-time 30 -o NUL -w '%{http_code}' "$base$seedRoute"
     if ($delete.code -ne 200 -or (Test-Path -LiteralPath $uploadFile) -or $removedStatus -ne '404' -or $seedStatus -ne '200') {
         throw 'Temporary deletion or bundled image fallback failed'
     }
@@ -118,7 +126,7 @@ try {
     Write-Host '[PASS] stop-all.ps1 released all seven service ports'
 } catch {
     Get-ChildItem -LiteralPath (Join-Path $root '.runtime') -Filter '*.log' -ErrorAction SilentlyContinue |
-        ForEach-Object { Write-Host "--- $($_.Name) ---"; Get-Content $_.FullName -Tail 22 }
+        ForEach-Object { Write-Host "--- $($_.Name) ---"; Get-Content $_.FullName -Tail 70 | Where-Object { $_ -notmatch ' TRACE ' } | Select-Object -Last 22 }
     throw
 } finally {
     if ($buildStarted -and !$stopComplete) {
