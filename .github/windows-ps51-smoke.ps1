@@ -30,9 +30,19 @@ $stopComplete = $false
 
 function Read-JsonResponse([string]$Route, [string[]]$RequestArgs = @()) {
     $bodyFile = Join-Path $fixture 'response.json'
-    $status = curl.exe -sS --noproxy '*' --max-time 30 --output $bodyFile --write-out '%{http_code}' @RequestArgs "$base$Route"
-    if ($LASTEXITCODE -or $status -ne '200') { throw "HTTP $status for $Route; curl exit $LASTEXITCODE" }
-    return (Get-Content -LiteralPath $bodyFile -Raw -Encoding UTF8 | ConvertFrom-Json)
+    $waitForDiscovery = $RequestArgs -notcontains '-F' -and $RequestArgs -notcontains '--data-binary' -and $Route -notlike '/upload/delete*'
+    for ($attempt = 0; $attempt -lt 15; $attempt++) {
+        $status = curl.exe -sS --noproxy '*' --max-time 30 --output $bodyFile --write-out '%{http_code}' @RequestArgs "$base$Route"
+        if (!$LASTEXITCODE -and $status -eq '200') {
+            return (Get-Content -LiteralPath $bodyFile -Raw -Encoding UTF8 | ConvertFrom-Json)
+        }
+        if ($LASTEXITCODE -or $status -ne '503' -or !$waitForDiscovery) {
+            throw "HTTP $status for $Route; curl exit $LASTEXITCODE"
+        }
+        if ($attempt -eq 0) { Write-Host "[WAIT] Gateway discovery for $Route" }
+        Start-Sleep -Seconds 2
+    }
+    throw "Gateway did not discover the route for $Route"
 }
 
 try {
