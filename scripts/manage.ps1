@@ -24,6 +24,9 @@ Get-Content -LiteralPath (Join-Path $PSScriptRoot 'services.tsv') -Encoding UTF8
             $flags = "$flags $demoFlags"
             $mode = if ($TestDatabaseUrl) { 'hystrix-demo-db-test' } else { 'hystrix-demo-db-normal' }
         }
+        if ($component -eq 'gouyan-movie' -and $env:DEMO_SCHEDULE_ENABLED -eq 'true') {
+            $mode = "$mode-schedule"
+        }
         $manifest[$name] = [pscustomobject]@{
             Name=$name; Port=[int]$port; Depends=@($depends -split ',' | Where-Object { $_ })
             App=$app; Front=$front; Directory=$directory; Flags=$flags.Trim(); Mode=$mode
@@ -43,8 +46,8 @@ function Test-DatabaseConnection {
         if (!$TestDatabaseUrl.StartsWith('jdbc:mysql://')) { throw '-TestDatabaseUrl must be a jdbc:mysql:// URL' }
         $uri = [Uri]$TestDatabaseUrl.Substring(5)
         if ($uri.UserInfo -or $TestDatabaseUrl -match '(?i)[?&]password=') { throw 'Credentials are forbidden in -TestDatabaseUrl; use MYSQL_PASSWORD' }
-        $hostName = $uri.Host; $tcpPort = $uri.Port; $databaseName = $uri.AbsolutePath.Trim('/')
-        if (!$databaseName -or $databaseName -eq 'movie') { throw 'Test mode requires an explicit non-movie database' }
+        $hostName = $uri.Host; $tcpPort = if ($uri.IsDefaultPort) { 3306 } else { $uri.Port }; $databaseName = $uri.AbsolutePath.Trim('/')
+        if (!$hostName -or !$databaseName -or $databaseName -eq 'movie') { throw 'Test mode requires an explicit non-movie database' }
         $script:databaseUrl = $TestDatabaseUrl
     }
     Remove-Item Env:SPRING_DATASOURCE_DRUID_URL -ErrorAction SilentlyContinue

@@ -1,0 +1,25 @@
+name: Windows PowerShell 5.1 native smoke
+on:
+  push:
+    branches: [codex/windows-ps51-smoke-20261214]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: maven
+      - name: Build executable services
+        shell: powershell
+        run: |
+          mvn -B -f gouyan-cloud/pom.xml -DskipTests package
+          if ($LASTEXITCODE) { throw "Maven failed: $LASTEXITCODE" }
+      - name: Test startup, read-only APIs, temporary image and shutdown
+        shell: powershell
+        run: .\.github\windows-ps51-smoke.ps1

@@ -1,4 +1,4 @@
--- Executed on the movie_demo connection while holding the demo scheduler lock.
+-- Executed on the configured Movie connection with the schema-specific scheduler lock.
 -- Use the latest non-generated showing as a template for each active hall.
 INSERT INTO sys_session
     (cinema_id, hall_id, language_version, movie_id, movie_runtime_id, session_date,
@@ -27,18 +27,17 @@ WHERE h.preference = 1
       SELECT 1 FROM sys_session current_show
       WHERE current_show.cinema_id = h.cinema_id AND current_show.hall_id = h.hall_id
         AND current_show.session_date = d.show_date
-        AND (current_show.session_state = 1 OR current_show.session_tips = '滚动演示场次')
   );
 
--- Keep movies with rolling sessions visible in the frontend's 30-day ongoing list.
+-- Backfill missing release dates only for movies with active rolling sessions in this window.
+-- Keep all existing dates, including valid historical releases and future premieres.
 UPDATE sys_movie m
 JOIN (
     SELECT DISTINCT s.movie_id
     FROM sys_session s
     WHERE s.session_tips = '滚动演示场次' AND s.session_state = 1
-      AND s.session_date >= DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+08:00'))
+      AND s.session_date BETWEEN DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+08:00'))
+          AND DATE_ADD(DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+08:00')), INTERVAL 6 DAY)
 ) rolling ON rolling.movie_id = m.movie_id
 SET m.release_date = DATE_SUB(DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+08:00')), INTERVAL 1 DAY)
-WHERE m.release_date IS NULL
-   OR m.release_date < DATE_SUB(DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+08:00')), INTERVAL 28 DAY)
-   OR m.release_date >= DATE_ADD(DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+08:00')), INTERVAL 1 DAY);
+WHERE m.release_date IS NULL;

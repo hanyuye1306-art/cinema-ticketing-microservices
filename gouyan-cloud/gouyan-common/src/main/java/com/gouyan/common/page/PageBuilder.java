@@ -2,7 +2,6 @@ package com.gouyan.common.page;
 
 import com.gouyan.common.utils.ServletUtil;
 import com.gouyan.common.utils.StringUtil;
-import org.springframework.util.StringUtils;
 
 import javax.servlet.http.HttpServletRequest;
 

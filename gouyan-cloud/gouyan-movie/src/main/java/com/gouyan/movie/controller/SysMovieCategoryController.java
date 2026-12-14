@@ -1,7 +1,6 @@
 package com.gouyan.movie.controller;
 
 import com.gouyan.common.response.ResponseResult;
-import com.gouyan.system.domin.SysMovieArea;
 import com.gouyan.system.domin.SysMovieCategory;
 import com.gouyan.movie.service.SysMovieCategoryService;
 import org.springframework.beans.factory.annotation.Autowired;

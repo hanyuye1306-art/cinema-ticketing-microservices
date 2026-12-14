@@ -2,7 +2,6 @@ package com.gouyan.movie.mapper;
 
 import com.gouyan.system.domin.SysMovieComment;
 
-import java.util.Date;
 import java.util.List;
 
 public interface SysMovieCommentMapper {

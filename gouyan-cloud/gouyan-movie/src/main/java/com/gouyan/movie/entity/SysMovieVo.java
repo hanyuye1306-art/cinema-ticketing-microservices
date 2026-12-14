@@ -8,7 +8,8 @@ import lombok.ToString;
 import java.util.Date;
 
 /**
- * 封装电影查询的条件
+ * Movie 模块的查询条件。持久化实体使用 gouyan-system 的 SysMovie，
+ * 由 Movie、演员和订单等业务共用，Mapper 结果与写入也使用该实体。
  */
 @Data
 @AllArgsConstructor

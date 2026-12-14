@@ -1,7 +1,6 @@
 package com.gouyan.system.mapper;
 
 import com.gouyan.system.domin.SysActor;
-import com.gouyan.system.domin.SysUser;
 
 import java.util.List;
 
@@ -23,5 +22,5 @@ public interface SysActorMapper {
      * @param id
      * @return
      */
-    List<String> findaMajorActorNames(Long id);
+    List<String> findMajorActorNames(Long id);
 }

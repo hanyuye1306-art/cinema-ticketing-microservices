@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import org.hibernate.validator.constraints.Range;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -18,7 +17,7 @@ import java.io.Serializable;
 @Data
 @ToString
 public class SysHall implements Serializable {
-    private final static Long serialVersionUID = 1L;
+    private static final long serialVersionUID = -4605253029245777235L;
 
     private Long cinemaId;
 

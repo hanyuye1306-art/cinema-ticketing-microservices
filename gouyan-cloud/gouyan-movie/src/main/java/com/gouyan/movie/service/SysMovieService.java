@@ -1,5 +1,6 @@
 package com.gouyan.movie.service;
 
+import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysMovie;
 import com.gouyan.movie.entity.SysMovieVo;
 
@@ -9,7 +10,7 @@ public interface SysMovieService {
 
     List<SysMovie> findAll(SysMovieVo sysMovieVo);
 
-    SysMovie findById(Long id);
+    ResponseResult findById(Long id);
 
     SysMovie findOne(Long id);
 

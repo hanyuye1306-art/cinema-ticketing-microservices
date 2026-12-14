@@ -1,19 +1,12 @@
 package com.gouyan.web.controller.auth;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.gouyan.common.response.ResponseResult;
-import com.gouyan.common.utils.StringUtil;
 import com.gouyan.common.utils.JwtUtil;
-import com.gouyan.system.domin.LoginUser;
 import com.gouyan.system.domin.SysUser;
 import com.gouyan.system.domin.vo.SysUserVo;
 import com.gouyan.system.service.SysUserService;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.authc.AuthenticationException;
-import org.apache.shiro.authc.IncorrectCredentialsException;
-import org.apache.shiro.authc.UnknownAccountException;
-import org.apache.shiro.authc.UsernamePasswordToken;
-import org.apache.shiro.subject.Subject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;

@@ -8,10 +8,8 @@ import lombok.ToString;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
 import java.io.Serializable;
 import java.time.LocalDate;
-import java.util.List;
 
 /**
  * 场次实体类
@@ -22,7 +20,7 @@ import java.util.List;
 @ToString
 public class SysSession implements Serializable {
 
-    private static final Long serialVersionUID = 1L;
+    private static final long serialVersionUID = 8544223680137439283L;
 
     //场次id
     private Long sessionId;

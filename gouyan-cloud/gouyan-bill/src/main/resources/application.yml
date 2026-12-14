@@ -69,7 +69,8 @@ eureka:
   instance:
     instance-id:  ${spring.application.name}:${server.port}
 
-# Movie 客户端使用 Eureka 实例列表和 Ribbon 轮询策略
+# 使用 Eureka 实例列表。Hoxton 默认按区域与可用性筛选实例（ZoneAvoidanceRule）；
+# 此处显式指定 RoundRobinRule，用轮询演示同名的两个 Movie 实例。
 # Bill 远程查询电影详情。
 # 同实例和跨实例重试均为零，连接与读超时分别为 1000ms、4000ms。
 gouyan-movie:
@@ -87,7 +88,7 @@ feign:
 
 hystrix:
   command:
-    default:  #default全局有效，service id指定应用有效
+    default:  # default 是全局默认值，单独覆盖时使用 Hystrix commandKey。
       execution:
         timeout:
           enabled: true

@@ -17,7 +17,7 @@ import java.io.Serializable;
 @ToString
 public class SysUserHobby implements Serializable {
 
-    private static final Long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1904996995872368235L;
 
     private Long userHobbyId;
 

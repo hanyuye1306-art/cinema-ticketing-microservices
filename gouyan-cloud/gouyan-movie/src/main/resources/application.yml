@@ -68,9 +68,15 @@ eureka:
   instance:
     instance-id:  ${spring.application.name}:${server.port}
 
+demo:
+  schedule:
+    enabled: ${DEMO_SCHEDULE_ENABLED:false}
+    allowed-database: movie
+
 hystrix:
   command:
-    default:  #default全局有效，service id指定应用有效
+    # 提供者的 movieFindById 命令继承默认超时。演示延迟仍在 Controller。
+    default:
       execution:
         timeout:
           enabled: true

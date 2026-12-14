@@ -15,6 +15,8 @@ import java.io.Serializable;
 @AllArgsConstructor
 @ToString
 public class LoginUser implements Serializable {
+
+    private static final long serialVersionUID = 7705046223430452804L;
     //登录的用户信息
     private SysUser sysUser;
     //用户管理的影院id

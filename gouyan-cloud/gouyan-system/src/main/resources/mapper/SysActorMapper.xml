@@ -37,7 +37,7 @@
                 <id property="actorRoleId" column="actor_role_id"></id>
                 <result property="actorRoleName" column="actor_role_name"></result>
             </collection>
-            <collection property="majorActorNameList" ofType="String" column="movie_id" select="com.gouyan.system.mapper.SysActorMapper.findaMajorActorNames"></collection>
+            <collection property="majorActorNameList" ofType="String" column="movie_id" select="com.gouyan.system.mapper.SysActorMapper.findMajorActorNames"></collection>
             <collection property="movieCategoryList" ofType="SysMovieCategory" column="movie_id" select="com.gouyan.system.mapper.SysMovieCategoryMapper.findByMovieId"></collection>
         </collection>
 <!--        <collection property="actorRoleList" ofType="SysActorRole">-->
@@ -126,7 +126,7 @@
     </select>
 
     <!-- 查询某部电影的所有主演 -->
-    <select id="findaMajorActorNames" parameterType="long" resultType="String">
+    <select id="findMajorActorNames" parameterType="long" resultType="String">
         select actor_name from sys_actor sa
         join sys_actor_movie sam on sa.actor_id = sam.actor_id and sam.actor_role_id = 2
         where sam.movie_id = #{id}

@@ -30,7 +30,7 @@
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-		<java.version>1.8</java.version>
+		<java.version>8</java.version>
 		<lombok.version>1.18.38</lombok.version>
 
 		<!--统一定义版本号-->
@@ -42,7 +42,7 @@
 		<commons.io.version>2.5</commons.io.version>
 		<shiro.version>1.5.3</shiro.version>
 		<java-jwt.version>3.4.0</java-jwt.version>
-		<captcha.verions>1.2.4</captcha.verions>
+		<captcha.version>1.2.4</captcha.version>
 		<fastjson.version>1.2.74</fastjson.version>
 	</properties>
 
@@ -100,7 +100,7 @@
 			<dependency>
 				<groupId>com.github.anji-plus</groupId>
 				<artifactId>captcha-spring-boot-starter</artifactId>
-				<version>1.2.4</version>
+				<version>${captcha.version}</version>
 			</dependency>
 
 			<dependency>
@@ -166,10 +166,12 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
-				<version>3.1</version>
+				<version>3.13.0</version>
 				<configuration>
-					<source>${java.version}</source>
-					<target>${java.version}</target>
+					<release>${java.version}</release>
+					<compilerArgs>
+						<arg>-Xlint:all,-processing</arg>
+					</compilerArgs>
 					<encoding>${project.build.sourceEncoding}</encoding>
 				</configuration>
 			</plugin>

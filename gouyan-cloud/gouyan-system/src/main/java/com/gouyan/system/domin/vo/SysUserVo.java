@@ -16,6 +16,8 @@ import java.io.Serializable;
 @ToString
 public class SysUserVo implements Serializable {
 
+    private static final long serialVersionUID = 1569995556375370096L;
+
     private String userName;
     private String password;
     //验证码

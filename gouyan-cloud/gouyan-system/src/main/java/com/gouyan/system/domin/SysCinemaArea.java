@@ -14,7 +14,7 @@ import java.io.Serializable;
 @Data
 public class SysCinemaArea implements Serializable {
 
-    private static final Long serialVersionUID = 1L;
+    private static final long serialVersionUID = 3917950480285175968L;
 
     //影院区域id
     private Long cinemaAreaId;

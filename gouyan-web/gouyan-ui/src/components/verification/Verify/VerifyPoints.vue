@@ -95,7 +95,7 @@
                 checkPosArr: [],        //用户点击的坐标
                 num: 1,                 //点击的记数
                 pointBackImgBase:'',    //后端获取到的背景图片
-                poinTextList:[],        //后端返回的点击字体顺序
+                pointTextList:[],        //后端返回的点击字体顺序
                 backToken:'',           //后端返回的token值
                 setSize: {
                     imgHeight: 0,
@@ -122,7 +122,7 @@
                 this.fontPos.splice(0, this.fontPos.length)
                 this.checkPosArr.splice(0, this.checkPosArr.length)
                 this.num = 1
-                this.getPictrue();
+                this.getPicture();
                 this.$nextTick(() => {
                     this.setSize = this.resetSize(this)	//重新设置宽度高度
                     this.$parent.$emit('ready', this)
@@ -133,7 +133,7 @@
                 if (this.num == this.checkNum) {
                     this.num = this.createPoint(this.getMousePos(this.$refs.canvas, e));
                     //按比例转换坐标值
-                    this.checkPosArr = this.pointTransfrom(this.checkPosArr,this.setSize);
+                    this.checkPosArr = this.transformPoints(this.checkPosArr,this.setSize);
                     //等创建坐标执行完
                     setTimeout(() => {
                         // var flag = this.comparePos(this.fontPos, this.checkPosArr);
@@ -193,13 +193,13 @@
                 this.fontPos.splice(0, this.fontPos.length)
                 this.checkPosArr.splice(0, this.checkPosArr.length)
                 this.num = 1
-                this.getPictrue();
+                this.getPicture();
                 this.text = '验证失败'
                 this.showRefresh = true
             },
 
             // 请求背景图片和验证图片
-            getPictrue(){
+            getPicture(){
                 let data = {
                     captchaType:this.captchaType
                 }
@@ -208,15 +208,15 @@
                         this.pointBackImgBase = res.repData.originalImageBase64
                         this.backToken = res.repData.token
                         this.secretKey = res.repData.secretKey
-                        this.poinTextList = res.repData.wordList
-                        this.text = '请依次点击【' + this.poinTextList.join(",") + '】'
+                        this.pointTextList = res.repData.wordList
+                        this.text = '请依次点击【' + this.pointTextList.join(",") + '】'
                     }else{
                         this.text = res.repMsg;
                     }
                 })
             },
             //坐标转换函数
-            pointTransfrom(pointArr,imgSize){
+            transformPoints(pointArr,imgSize){
                 var newPointArr = pointArr.map(p=>{
                     let x = Math.round(310 * p.x/parseInt(imgSize.imgWidth)) 
                     let y =Math.round(155 * p.y/parseInt(imgSize.imgHeight)) 

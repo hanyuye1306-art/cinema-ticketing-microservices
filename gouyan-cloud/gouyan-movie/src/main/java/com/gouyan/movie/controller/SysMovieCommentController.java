@@ -1,9 +1,7 @@
 package com.gouyan.movie.controller;
 
-import com.gouyan.common.constant.HttpStatus;
 import com.gouyan.common.exception.DataNotFoundException;
 import com.gouyan.common.response.ResponseResult;
-import com.gouyan.system.domin.SysMovie;
 import com.gouyan.system.domin.SysMovieComment;
 import com.gouyan.movie.service.SysMovieCommentService;
 import com.gouyan.movie.service.SysMovieService;

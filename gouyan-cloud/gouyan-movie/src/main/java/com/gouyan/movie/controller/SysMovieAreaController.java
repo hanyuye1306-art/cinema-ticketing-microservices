@@ -1,10 +1,8 @@
 package com.gouyan.movie.controller;
 
 import com.gouyan.common.response.ResponseResult;
-import com.gouyan.system.domin.SysMovieAge;
 import com.gouyan.system.domin.SysMovieArea;
 import com.gouyan.movie.service.SysMovieAreaService;
-import com.gouyan.movie.service.SysMovieAgeService;
 import com.gouyan.movie.service.SysMovieAreaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;

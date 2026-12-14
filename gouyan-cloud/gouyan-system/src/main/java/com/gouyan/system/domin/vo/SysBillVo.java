@@ -15,6 +15,8 @@ import java.io.Serializable;
 @AllArgsConstructor
 public class SysBillVo implements Serializable {
 
+    private static final long serialVersionUID = 2783914504878462665L;
+
     //订单信息
     private SysBill sysBill;
 
