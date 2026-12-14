@@ -15,7 +15,7 @@ import java.util.List;
 @ToString
 public class SysResource implements Serializable {
 
-    private static final Long serialVersionUID = 1L;
+    private static final long serialVersionUID = -4927199756162806554L;
 
     private Long id;
 

@@ -42,7 +42,7 @@ public class BaseController {
      * @return
      */
     public ResponseResult getResult(List<?> data){
-        PageInfo pageInfo = new PageInfo(data);
+        PageInfo<?> pageInfo = new PageInfo<>(data);
         ResponseResult responseResult = ResponseResult.success(data);
         responseResult.put(PAGE_NUM, pageInfo.getPageNum());
         responseResult.put(PAGE_SIZE, pageInfo.getPageSize());

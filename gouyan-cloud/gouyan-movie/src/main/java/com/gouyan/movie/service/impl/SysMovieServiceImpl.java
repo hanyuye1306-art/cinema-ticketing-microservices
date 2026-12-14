@@ -1,6 +1,9 @@
 package com.gouyan.movie.service.impl;
 
+import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysMovie;
+import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
+import lombok.extern.slf4j.Slf4j;
 import com.gouyan.movie.entity.SysMovieVo;
 import com.gouyan.movie.dao.SysMovieDao;
 import com.gouyan.system.service.impl.AdminDeleteGuard;
@@ -11,13 +14,13 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class SysMovieServiceImpl implements SysMovieService {
     @Autowired
     private AdminDeleteGuard adminDeleteGuard;
 
 
-    @Autowired
     private final SysMovieDao sysMovieDao;
 
     public SysMovieServiceImpl(SysMovieDao sysMovieDao) {
@@ -30,8 +33,14 @@ public class SysMovieServiceImpl implements SysMovieService {
     }
 
     @Override
-    public SysMovie findById(Long id) {
-        return sysMovieDao.findById(id);
+    @HystrixCommand(commandKey = "movieFindById", fallbackMethod = "findByIdFallback")
+    public ResponseResult findById(Long id) {
+        return ResponseResult.success(sysMovieDao.findById(id));
+    }
+
+    public ResponseResult findByIdFallback(Long id, Throwable cause) {
+        log.warn("电影详情查询降级，movieId={}", id, cause);
+        return ResponseResult.error(503, "电影服务暂时不可用");
     }
 
     @Override

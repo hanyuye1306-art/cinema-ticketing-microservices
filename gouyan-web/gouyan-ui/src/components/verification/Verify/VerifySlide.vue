@@ -109,7 +109,7 @@
                 blockBackImgBase:'', //验证滑块的背景图片
                 backToken:"",        //后端返回的唯一token值
                 startMoveTime:"",    //移动开始的时间
-                endMovetime:'',      //移动结束的时间
+                endMoveTime:'',      //移动结束的时间
                 tipsBackColor:'',    //提示词的背景颜色
                 tipWords:'',
                 text: '',
@@ -147,7 +147,7 @@
         methods: {
             init() {
                 this.text = this.explain
-                this.getPictrue();
+                this.getPicture();
                 this.$nextTick(() => {
                     let setSize = this.resetSize(this)	//重新设置宽度高度
                     for (let key in setSize) {
@@ -233,7 +233,7 @@
 
             //鼠标松开
             end: function () {
-                this.endMovetime = +new Date(); 
+                this.endMoveTime = +new Date();
                 var _this = this;
                 //判断是否重合
                 if (this.status && this.isEnd == false) {
@@ -259,7 +259,7 @@
                                 },1500)
                             }
                             this.passFlag = true
-                            this.tipWords = `${((this.endMovetime-this.startMoveTime)/1000).toFixed(2)}s验证成功`
+                            this.tipWords = `${((this.endMoveTime-this.startMoveTime)/1000).toFixed(2)}s验证成功`
                             var captchaVerification = this.secretKey ? aesEncrypt(this.backToken+'---'+JSON.stringify({x:moveLeftDistance,y:5.0}),this.secretKey):this.backToken+'---'+JSON.stringify({x:moveLeftDistance,y:5.0})
                             setTimeout(()=>{
                                 this.tipWords = ""
@@ -302,7 +302,7 @@
                 this.iconClass = 'icon-right'
                 this.isEnd = false
 
-                this.getPictrue()
+                this.getPicture()
                 setTimeout(() => {
                     this.transitionWidth = ''
                     this.transitionLeft = ''
@@ -311,7 +311,7 @@
             },
 
             // 请求背景图片和验证图片
-            getPictrue(){
+            getPicture(){
                 let data = {
                     captchaType:this.captchaType
                 }

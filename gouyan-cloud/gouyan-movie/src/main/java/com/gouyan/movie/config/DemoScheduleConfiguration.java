@@ -1,5 +1,6 @@
 package com.gouyan.movie.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -20,14 +21,17 @@ import java.sql.Statement;
 @EnableScheduling
 @ConditionalOnProperty(name = "demo.schedule.enabled", havingValue = "true")
 public class DemoScheduleConfiguration implements ApplicationRunner {
-    private static final String DEMO_DATABASE = "movie_demo";
     private static final EncodedResource SCHEDULE_SQL = new EncodedResource(
             new ClassPathResource("demo/rolling-schedule.sql"), StandardCharsets.UTF_8);
 
     private final JdbcTemplate jdbcTemplate;
 
-    public DemoScheduleConfiguration(JdbcTemplate jdbcTemplate) {
+    private final String allowedDatabase;
+
+    public DemoScheduleConfiguration(JdbcTemplate jdbcTemplate,
+                                     @Value("${demo.schedule.allowed-database:movie}") String allowedDatabase) {
         this.jdbcTemplate = jdbcTemplate;
+        this.allowedDatabase = allowedDatabase;
     }
 
     @Override
@@ -40,13 +44,12 @@ public class DemoScheduleConfiguration implements ApplicationRunner {
         jdbcTemplate.execute((ConnectionCallback<Void>) connection -> {
             try (Statement statement = connection.createStatement()) {
                 try (ResultSet database = statement.executeQuery("SELECT DATABASE()")) {
-                    database.next();
-                    if (!DEMO_DATABASE.equals(database.getString(1))) {
-                        throw new IllegalStateException("演示排片只能在独立的 movie_demo 数据库中启用");
+                    if (!database.next() || !allowedDatabase.equals(database.getString(1))) {
+                        throw new IllegalStateException("滚动排片要求当前数据源连接数据库 " + allowedDatabase);
                     }
                 }
                 // The lock belongs to this connection and serializes Movie-A and Movie-B.
-                try (ResultSet lock = statement.executeQuery("SELECT GET_LOCK('movie_demo.rolling_schedule', 30)")) {
+                try (ResultSet lock = statement.executeQuery("SELECT GET_LOCK(CONCAT(DATABASE(), '.rolling_schedule'), 30)")) {
                     if (!lock.next() || lock.getInt(1) != 1) {
                         throw new IllegalStateException("无法取得演示排片刷新锁");
                     }
@@ -54,7 +57,7 @@ public class DemoScheduleConfiguration implements ApplicationRunner {
                 try {
                     ScriptUtils.executeSqlScript(connection, SCHEDULE_SQL);
                 } finally {
-                    statement.execute("SELECT RELEASE_LOCK('movie_demo.rolling_schedule')");
+                    statement.execute("SELECT RELEASE_LOCK(CONCAT(DATABASE(), '.rolling_schedule'))");
                 }
             }
             return null;

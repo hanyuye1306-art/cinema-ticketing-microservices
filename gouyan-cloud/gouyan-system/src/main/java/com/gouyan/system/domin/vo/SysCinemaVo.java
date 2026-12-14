@@ -13,6 +13,8 @@ import java.io.Serializable;
 @ToString
 public class SysCinemaVo implements Serializable {
 
+    private static final long serialVersionUID = -8324348957825240338L;
+
     private String cinemaName;
 
     private Long cinemaBrandId;

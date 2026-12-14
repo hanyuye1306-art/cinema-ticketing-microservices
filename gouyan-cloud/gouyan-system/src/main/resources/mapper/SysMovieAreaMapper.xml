@@ -20,7 +20,7 @@
         insert into sys_movie_area(movie_area_name) values(#{movieAreaName})
     </insert>
 
-    <update id="update" parameterType="SysMovieAge">
+    <update id="update" parameterType="SysMovieArea">
         update sys_movie_area set movie_area_name = #{movieAreaName} where movie_area_id = #{movieAreaId}
     </update>
 

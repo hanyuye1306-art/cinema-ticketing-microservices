@@ -200,6 +200,10 @@ bash scripts/restart.sh --skip-build --hystrix-demo bill movie-a &&
 
 检查 `.runtime/服务名.log`。常见原因是数据库认证失败、Eureka 尚未就绪、端口冲突或 Maven 依赖下载失败。
 
+### 图片上传目录
+
+上传图片默认保存在处理上传的服务工作目录下的 `.runtime/uploads/images`。由启动脚本运行时，网关的上传和图片请求统一交给 Auth，默认目录是 `gouyan-cloud/gouyan-auth/.runtime/uploads/images`。可在启动前设置 `GOUYAN_UPLOAD_DIRECTORY` 为自定义目录，重启 Auth 时沿用同一路径。图片 URL 继续以 `/images/` 开头，随 JAR 发布的原有图片仍通过相同 URL 提供。旧版在 IDE 或解包目录中生成的上传图片，可按 `user`、`movie`、`cinema`、`actor` 下的原相对路径迁移到新目录。
+
 ### 前端提示缺少 node_modules
 
 分别进入 `gouyan-web/gouyan-user` 和 `gouyan-web/gouyan-ui` 执行 `npm ci`。前端使用锁定的 Webpack 4.47，Windows 实测使用 Node 18.13.0、npm 9.9.4。
@@ -231,34 +235,32 @@ bash scripts/restart.sh --skip-build --hystrix-demo bill movie-a &&
 
 最终版完整关闭 12.81 秒，重复关闭 1.91 秒。服务端口 7001 的外部监听进程在启动冲突和关闭命令后仍可连接。写入一个指向无关进程的过期 PID 记录后，关闭清理了旧记录，进程仍存活。故意传递无效 JVM 参数时，启动在 0.55 秒报告提前退出。日志为 `.runtime/verified-stop.log`、`.runtime/verified-stop-repeat.log`、`.runtime/final-conflict-test.log`、`.runtime/final-stale-pid.log` 和 `.runtime/final-early-exit.log`。
 
-最终版正常、熔断和恢复三轮冒烟分别记录在 `.runtime/verified-smoke.log`、`.runtime/verified-demo-smoke.log` 和 `.runtime/verified-restored-smoke.log`。PowerShell 5.1 仅做代码静态检查，Windows 实机运行待验证。
+macOS 的正常、熔断和恢复三轮冒烟分别记录在 `.runtime/verified-smoke.log`、`.runtime/verified-demo-smoke.log` 和 `.runtime/verified-restored-smoke.log`。
 
-## 独立演示库与滚动排片
+Windows Server 2022 的原生 Windows PowerShell 5.1 已验证 `start-all.ps1`、网关登录、电影和订单查询、OpenFeign、Ribbon 双实例、临时图片上传读取和删除，以及 `stop-all.ps1` 释放全部七个服务端口。运行器使用独立临时 MySQL，校验确认用户、电影、场次和订单表在冒烟前后未变。原生 PowerShell 执行测试，HTTP 由 `curl.exe` 发出。启动后服务注册与 Gateway 缓存刷新存在时间差，冒烟对只读路由上的短暂 HTTP 503 做了限时重试。 [Windows PowerShell 5.1 运行记录](https://github.com/hanyuye1306-art/cinema-ticketing-microservices/actions/runs/49213351777)
 
-用独立的 `movie_demo` 库演示购票。先在专用的 MySQL 8 实例上创建新库，再导入仓库的课程种子。下面示例假定该实例监听本机 14306。若库已存在，第一条命令会失败，跳过导入并复用原有演示库即可。种子中含建表和删表语句，只在新建的空库导入。
+## 现有 Movie 数据库的滚动排片
 
-```bash
-export MYSQL_PWD="${MYSQL_PASSWORD?先设置演示 MySQL 密码}"
-mysql --protocol=TCP -h127.0.0.1 -P14306 -uroot \
-  -e 'CREATE DATABASE movie_demo CHARACTER SET utf8mb4' &&
-mysql --protocol=TCP -h127.0.0.1 -P14306 -uroot movie_demo < sql2023/movie.sql
-unset MYSQL_PWD
-```
+Movie-A 和 Movie-B 使用同一个可执行 JAR，分别加载 `movie-a` 和 `movie-b` Profile。两者默认使用 `application-druid.yml` 配置的本机 MySQL `movie` 库。自动排片复用服务已有数据源，默认关闭。启用时无需创建数据库或重新导入种子 SQL。
 
-Bash 启动示例。空密码实例使用 `export MYSQL_PASSWORD=''`。
+Mac/Linux
 
 ```bash
+export MYSQL_PASSWORD='现有数据库密码'
 export DEMO_SCHEDULE_ENABLED=true
-scripts/start-all.sh --test-db-url 'jdbc:mysql://127.0.0.1:14306/movie_demo?serverTimezone=GMT%2B8'
+./scripts/start-all.sh
 ```
 
-PowerShell 启动示例。
+Windows PowerShell
 
 ```powershell
+$env:MYSQL_PASSWORD = '现有数据库密码'
 $env:DEMO_SCHEDULE_ENABLED = 'true'
-.\scripts\start-all.ps1 -TestDatabaseUrl 'jdbc:mysql://127.0.0.1:14306/movie_demo?serverTimezone=GMT%2B8'
+.\scripts\start-all.ps1
 ```
 
-Movie 启动时及运行中的每个北京时间整点补齐今天起 7 天的演示场次。每个有排片模板、正常启用且有可用座位的影厅每天最多补一场，座位图取自影厅布局。手动排片和已经生成的场次保留原状，重复启动或同时启动两个 Movie 实例不会重复插入。自动排片电影的上映日期保持在用户端「正在热映」的检索窗口内。已有订单、场次、座位和票房会继续保留。互动频繁时优先选后续日期的新场次。
+两个启动器都继承上述环境变量。已运行的 Movie 进程需要重启才能改变开关。启用时在同一终端执行 `./scripts/restart.sh movie-a movie-b` 或 `.\scripts\restart.ps1 -Service movie-a,movie-b`。停用前在 Bash 执行 `unset DEMO_SCHEDULE_ENABLED`，在 PowerShell 执行 `Remove-Item Env:DEMO_SCHEDULE_ENABLED`，然后同样重启两个实例。
 
-此功能默认关闭。显式开启时，Movie 会检查实际连接的库名必须为 `movie_demo`，其他库会拒绝开启。服务停机期间无需维护场次，下一次启动时自动补齐当前日期窗口。
+开启后，Movie 在启动时和每个北京时间整点检查从今天起共七个自然日。每个符合条件的影院影厅以最近一条正常、非自动生成的场次为模板，并使用真实的影厅座位布局。任意已有场次均占用对应的影院、影厅和日期，包括已停用场次。排片只补足空缺，保持已有场次、座位、订单和关联。两个 Movie 实例使用同一数据库连接级命名锁串行排片，后进入的实例会重新检查场次。上映日期只对本窗口内有有效滚动场次且缺失日期的电影补填，保留已有的历史、当前和未来上映日期。
+
+独立测试库参数 `--test-db-url` 和 `-TestDatabaseUrl` 继续用于隔离测试，与排片开关独立。Movie 默认仅允许在 `movie` 库上启用滚动排片，并用 `SELECT DATABASE()` 检查实际连接。使用其他库做一般测试时保持排片关闭。

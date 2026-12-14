@@ -10,7 +10,6 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.List;
 
 
@@ -19,7 +18,7 @@ import java.util.List;
 @Data
 @ToString
 public class SysCinema implements Serializable {
-    private final static Long serialVersionUID = 1L;
+    private static final long serialVersionUID = 8980190042621222736L;
 
     private Long cinemaId;
 

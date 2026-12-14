@@ -15,7 +15,7 @@ import java.util.List;
 @ToString
 public class SysRole implements Serializable {
 
-    private static final Long serialVersionUID = 1L;
+    private static final long serialVersionUID = 3238804761312782617L;
 
     private Long roleId;
 

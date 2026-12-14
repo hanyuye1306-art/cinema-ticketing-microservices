@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.gouyan.movie.mapper.SysMovieMapper">
 
-    <resultMap id="MovieMap" type="SysMovie">
+    <resultMap id="MovieMap" type="com.gouyan.system.domin.SysMovie">
         <id property="movieId" column="movie_id"></id>
         <result property="movieNameCn" column="movie_name_cn"></result>
         <result property="movieNameEn" column="movie_name_en"></result>
@@ -126,7 +126,8 @@
     </delete>
 
     <select id="findMovieById" parameterType="Long" resultMap="MovieMap">
-        select m.*, a.*, ar.* from sys_movie m
+        select m.*, a.*, ar.actor_role_id, ar.actor_role_name
+        from sys_movie m
         left join sys_actor_movie am on m.movie_id = am.movie_id
         left join sys_actor a on a.actor_id = am.actor_id
         left join sys_actor_role ar on ar.actor_role_id = am.actor_role_id

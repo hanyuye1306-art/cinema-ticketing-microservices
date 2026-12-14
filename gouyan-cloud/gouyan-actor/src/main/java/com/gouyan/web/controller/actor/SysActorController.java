@@ -2,7 +2,6 @@ package com.gouyan.web.controller.actor;
 
 import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysActor;
-import com.gouyan.system.domin.SysMovie;
 import com.gouyan.web.controller.actor.service.SysActorService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;

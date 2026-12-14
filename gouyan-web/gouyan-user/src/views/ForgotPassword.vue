@@ -23,7 +23,7 @@
 </template>
 <script>
 import AccountLayout from '@/components/account/AccountLayout'
-import Verify from '@/components/verifition/Verify'
+import Verify from '@/components/verification/Verify'
 import '@/assets/css/account.css'
 export default {
   name: 'ForgotPassword', components: { AccountLayout, Verify },

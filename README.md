@@ -241,7 +241,7 @@
 |   |   |   |   |   |   |   |   +- framework -- 项目框架主要代码
 |   |   |   |   |   |   |   |   |   +- config -- 存放配置类
 |   |   |   |   |   |   |   |   |   |   +- ApplicationConfiguration.java -- Spring Boot应用配置类
-|   |   |   |   |   |   |   |   |   |   +- CrosConfig.java -- 跨域配置类
+|   |   |   |   |   |   |   |   |   |   +- CorsConfig.java -- 跨域配置类
 |   |   |   |   |   |   |   |   |   |   +- ShiroConfig.java -- Shiro配置类
 |   |   |   |   |   |   |   |   |   +- exception -- 存放异常处理类
 |   |   |   |   |   |   |   |   |   |   +- GlobalExceptionHandler.java -- 全局异常处理类

@@ -1,7 +1,7 @@
 /*
  Navicat Premium Data Transfer
 
- Source Server         : localhostmysql
+ Source Server         : localhost MySQL
  Source Server Type    : MySQL
  Source Server Version : 80030
  Source Host           : 127.0.0.1:3306

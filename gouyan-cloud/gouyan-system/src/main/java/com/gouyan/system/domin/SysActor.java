@@ -16,7 +16,7 @@ import java.util.List;
 @ToString
 public class SysActor implements Serializable {
 
-    private static final Long serialVersionUID = 1L;
+    private static final long serialVersionUID = -6435332855592125379L;
 
     //演员id
     private Long actorId;

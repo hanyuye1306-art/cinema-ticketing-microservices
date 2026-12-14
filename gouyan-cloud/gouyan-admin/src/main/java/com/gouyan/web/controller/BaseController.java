@@ -45,7 +45,7 @@ public class BaseController {
      */
     // 从 PageInfo 提取页码、页大小和总数，与业务数据一起返回供前端分页组件使用。
     public ResponseResult getResult(List<?> data){
-        PageInfo pageInfo = new PageInfo(data);
+        PageInfo<?> pageInfo = new PageInfo<>(data);
         ResponseResult responseResult = ResponseResult.success(data);
         responseResult.put(PAGE_NUM, pageInfo.getPageNum());
         responseResult.put(PAGE_SIZE, pageInfo.getPageSize());

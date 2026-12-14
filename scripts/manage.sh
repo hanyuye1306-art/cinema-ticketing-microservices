@@ -67,6 +67,9 @@ lookup() {
   mode=normal
   case $name in actor|auth|cinema|hall|movie-a|movie-b|admin|bill) mode="normal-db-$db_mode";; esac
   if $demo && [[ -n $demo_args ]]; then args="$args $demo_args"; mode="hystrix-demo-db-$db_mode"; fi
+  if [[ $component == gouyan-movie && ${DEMO_SCHEDULE_ENABLED:-} == [Tt][Rr][Uu][Ee] ]]; then
+    mode="$mode-schedule"
+  fi
 }
 database_service() {
   case $name in actor|auth|cinema|hall|movie-a|movie-b|admin|bill) return 0;; *) return 1;; esac

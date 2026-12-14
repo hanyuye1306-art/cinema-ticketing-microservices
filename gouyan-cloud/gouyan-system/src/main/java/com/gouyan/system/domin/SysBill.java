@@ -19,7 +19,7 @@ import java.util.Date;
 @ToString
 public class SysBill implements Serializable {
 
-    private static final Long serialVersionUID = 1L;
+    private static final long serialVersionUID = -8372231638392907076L;
 
     private Long billId;
 

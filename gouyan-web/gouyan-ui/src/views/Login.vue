@@ -36,7 +36,7 @@
 </template>
 
 <script>
-import Verify from "./../components/verifition/Verify";
+import Verify from "./../components/verification/Verify";
 export default {
   name: "Login",
   components: {

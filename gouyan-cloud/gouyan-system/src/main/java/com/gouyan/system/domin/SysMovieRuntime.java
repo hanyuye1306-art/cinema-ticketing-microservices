@@ -18,7 +18,7 @@ import java.io.Serializable;
 @ToString
 public class SysMovieRuntime implements Serializable {
 
-    private static final Long serialVersionUID = 1L;
+    private static final long serialVersionUID = 6880672263435315650L;
 
     private Long movieRuntimeId;
 

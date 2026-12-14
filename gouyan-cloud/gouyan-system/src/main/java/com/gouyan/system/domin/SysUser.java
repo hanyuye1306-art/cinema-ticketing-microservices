@@ -21,7 +21,7 @@ import java.io.Serializable;
 public class SysUser implements Serializable {
     public interface Create { }
     public interface Update { }
-    private final static Long serialVersionUID = 1L;
+    private static final long serialVersionUID = -6560780863762795720L;
     //用户id
     @NotNull(groups = Update.class, message = "缺少用户ID")
     private Long userId;

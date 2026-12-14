@@ -1,6 +1,5 @@
 package com.gouyan.movie.controller;
 
-import com.github.pagehelper.PageHelper;
 import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysMovieAge;
 import com.gouyan.movie.service.SysMovieAgeService;

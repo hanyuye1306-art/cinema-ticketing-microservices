@@ -4,7 +4,6 @@ import com.gouyan.common.response.ResponseResult;
 import com.gouyan.system.domin.SysMovieToCategory;
 import com.gouyan.movie.service.SysMovieToCategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

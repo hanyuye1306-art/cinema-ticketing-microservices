@@ -13,6 +13,8 @@ import java.time.LocalDate;
 @Data
 public class SysSessionVo implements Serializable {
 
+    private static final long serialVersionUID = -6725702507714309611L;
+
     private Long cinemaId;
 
     private Long hallId;
