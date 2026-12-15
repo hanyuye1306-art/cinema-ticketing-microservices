@@ -6,6 +6,7 @@ param(
     [switch]$Build,
     [switch]$HystrixDemo,
     [string]$TestDatabaseUrl,
+    [ValidateRange(1, 3600)][int]$ReadyTimeoutSeconds = 180,
     [ValidateRange(1, 32)][int]$Parallel = 4
 )
 $ErrorActionPreference = 'Stop'
@@ -254,7 +255,7 @@ try {
             $pending = @($manifest.Keys | Where-Object { $selected.Contains($_) })
             $running = @{}
             $ready = @{}
-            $deadline = [datetime]::UtcNow.AddSeconds(120)
+
             while ($pending.Count -or $running.Count) {
                 $listeners = Get-Listeners
                 $checks = @{}
@@ -268,7 +269,7 @@ try {
                     if (Test-Probe $manifest[$name] $checks[$name]) {
                         $process = Get-OwnedProcess $manifest[$name]
                         if (!$process) { throw "[EXIT] $name" }
-                        $seconds = [int]([datetime]::UtcNow - $running[$name]).TotalSeconds
+                        $seconds = [int]$running[$name].Elapsed.TotalSeconds
                         Write-Host "[UP] $name :$($manifest[$name].Port) PID=$($process.Id) ${seconds}s $($manifest[$name].Log)"
                         $ready[$name] = $true
                         $running.Remove($name)
@@ -287,13 +288,20 @@ try {
                     } else {
                         if ($listeners.ContainsKey($entry.Port)) { throw "[CONFLICT] $name :$($entry.Port)" }
                         if ($running.Count -ge $Parallel) { continue }
-                        $running[$name] = [datetime]::UtcNow
+                        Write-Host "[START] $name :$($entry.Port)"
                         $process = Start-ServiceProcess $entry
                         $created.Add($name)
+                        $running[$name] = [Diagnostics.Stopwatch]::StartNew()
                     }
                 }
                 $pending = @($pending | Where-Object { !$ready.ContainsKey($_) -and !$running.ContainsKey($_) })
-                if ([datetime]::UtcNow -ge $deadline) { throw "[TIMEOUT] $pending $($running.Keys)" }
+                foreach ($name in $running.Keys) {
+                    if ($running[$name].Elapsed.TotalSeconds -ge $ReadyTimeoutSeconds) {
+                        $entry = $manifest[$name]
+                        $stage = if ($checks.ContainsKey($name)) { "health or registration" } else { "port binding" }
+                        throw "[TIMEOUT] $name :$($entry.Port) after ${ReadyTimeoutSeconds}s waiting for $stage. Logs: $($entry.Log) and $($entry.Log).stderr"
+                    }
+                }
                 if ($running.Count) { Start-Sleep -Milliseconds 250 }
             }
         }

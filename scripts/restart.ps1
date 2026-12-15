@@ -6,6 +6,7 @@ param(
     [switch]$Build,
     [switch]$HystrixDemo,
     [string]$TestDatabaseUrl,
+    [ValidateRange(1, 3600)][int]$ReadyTimeoutSeconds = 180,
     [ValidateRange(1, 32)][int]$Parallel = 4
 )
 & (Join-Path $PSScriptRoot 'manage.ps1') -Action 'restart' @PSBoundParameters

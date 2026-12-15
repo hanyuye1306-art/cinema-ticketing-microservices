@@ -131,7 +131,11 @@ Windows PowerShell 5.1 对应参数为 `-BackendOnly`、`-SkipBuild`、`-Build`�
 & ./scripts/stop-all.ps1
 ```
 
-关闭前会核对运行记录与进程创建时间，按依赖逆序分批终止。在 macOS/Linux 可用 `bash scripts/stop-all.sh bill movie-a` 指定多个目标。Windows 无法关闭隐藏的控制台窗口时会在日志记录强制终止。
+Windows 启动和重启时，每个服务从自身进程启动后独立等待就绪，默认 180 秒。等待依赖、排队和该服务启动前的依赖安装不计入它的就绪时间。较慢的电脑可使用 `& ./scripts/start-all.ps1 -ReadyTimeoutSeconds 300` 或 `& ./scripts/restart.ps1 -Service movie-b -ReadyTimeoutSeconds 300`。
+
+启动失败时，脚本会回收本次新启动的进程。遇到 `[TIMEOUT]` 时，按提示检查对应服务的端口、健康检查、Eureka 注册和 `.runtime` 下的日志。`[FORCE]` 表示 Windows 无法通过窗口关闭后台进程，脚本改用强制终止。
+
+关闭前会核对运行记录与进程创建时间，按依赖逆序分批终止。在 macOS/Linux 可用 `bash scripts/stop-all.sh bill movie-a` 指定多个目标。
 
 验收地址：
 
