@@ -1,3 +1,8 @@
+/*
+ * 所在模块：gouyan-common。 包：com.gouyan.common.utils。
+ * 文件职责：工具类，集中提供调用方可复用的操作。
+ * 阅读位置：通过下方类型声明、方法签名和注解查看它与调用方或框架的关系。
+ */
 package com.gouyan.common.utils;
 
 import org.springframework.web.context.request.RequestContextHolder;
@@ -10,6 +15,7 @@ import javax.servlet.http.HttpSession;
 /**
  * 从当前绑定的线程上获取请求属性
  */
+// public 允许其他类访问。
 public class ServletUtil {
 
     /**

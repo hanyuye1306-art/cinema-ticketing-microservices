@@ -1,3 +1,8 @@
+/*
+ * 所在模块：gouyan-admin。 包：com.gouyan.web.controller。
+ * 文件职责：HTTP 请求入口，负责接收参数、调用下层并形成响应。
+ * 阅读位置：通过下方类型声明、方法签名和注解查看它与调用方或框架的关系。
+ */
 package com.gouyan.web.controller;
 
 import com.github.pagehelper.PageHelper;
@@ -12,6 +17,7 @@ import java.util.List;
 /**
  * 抽取重复功能为基类
  */
+// public 允许其他类访问。
 public class BaseController {
 
     /**

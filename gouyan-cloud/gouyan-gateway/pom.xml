@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- 入口网关，通过 Gateway 处理 HTTP 路由，并用 Eureka、Ribbon 解析配置中的 lb:// 服务名。 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <!-- modelVersion 是 Maven 项目模型格式的版本，4.0.0 与本项目的发布版本分别定义。 -->
     <modelVersion>4.0.0</modelVersion>
+    <!-- 从 com.gouyan:gouyan 继承公共版本、属性和编译设置。未声明 relativePath 时，Maven 默认先检查上一级 pom.xml。 -->
     <parent>
         <artifactId>gouyan</artifactId>
         <groupId>com.gouyan</groupId>
@@ -12,24 +15,30 @@
     <version>0.0.1-SNAPSHOT</version>
     <name>gouyan-gateway</name>
     <description>Demo project for Spring Boot</description>
+    <!-- 属性集中保存编译参数和组件版本。下文用 ${属性名} 引用相应值。 -->
     <properties>
         <maven.compiler.source>8</maven.compiler.source>
         <maven.compiler.target>8</maven.compiler.target>
     </properties>
+    <!-- 这里声明本模块实际使用的依赖。Maven 用 groupId 和 artifactId 定位组件，省略的版本交给父工程统一管理。 -->
     <dependencies>
+        <!-- 提供健康状态等运维端点，脚本可使用 health 检查进程是否就绪。 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+        <!-- 提供响应式网关、路径匹配与路由过滤器，由网关 application.yml 定义转发规则。 -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-gateway</artifactId>
         </dependency>
         <!--eureka 客户端 -->
+        <!-- 启用 Eureka 客户端集成。应用可按配置注册实例、续约和拉取注册表。 -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
         </dependency>
+        <!-- 按逻辑服务名挑选实例，供网关处理 lb:// 目标地址。 -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-netflix-ribbon</artifactId>
@@ -42,6 +51,7 @@
         </plugins>
     </build>
 
+    <!-- Maven profile 控制构建方式。这里默认启用 executable，在普通 JAR 之外生成可由 java -jar 启动的产物。 -->
     <profiles>
         <profile>
             <id>executable</id>
@@ -50,7 +60,9 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <version>2.3.2.RELEASE</version>
+                <!-- classifier 给可执行包追加 -exec 后缀。普通 JAR 仍用于模块依赖。 -->
                 <configuration><classifier>exec</classifier></configuration>
+                <!-- repackage 将应用类和运行依赖放入同一个可执行 JAR，供 scripts 中的启动流程使用。 -->
                 <executions><execution><goals><goal>repackage</goal></goals></execution></executions>
             </plugin></plugins></build>
         </profile>

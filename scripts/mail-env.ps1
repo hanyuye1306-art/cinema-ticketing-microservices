@@ -1,4 +1,5 @@
-﻿function Import-GouyanMailEnvironment {
+﻿# 启动认证服务前准备 SMTP 环境，供 Spring 邮件客户端读取。
+function Import-GouyanMailEnvironment {
     param([Parameter(Mandatory=$true)][string]$RuntimeDirectory)
     if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
         throw 'Encrypted local SMTP settings require Windows. Use SMTP environment variables on macOS.'

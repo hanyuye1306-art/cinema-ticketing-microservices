@@ -1,3 +1,8 @@
+/*
+ * 所在模块：gouyan-common。 包：com.gouyan.common.page。
+ * 文件职责：承载 页码Builder 相关的类型和操作。
+ * 阅读位置：通过下方类型声明、方法签名和注解查看它与调用方或框架的关系。
+ */
 package com.gouyan.common.page;
 
 import com.gouyan.common.utils.ServletUtil;
@@ -8,6 +13,7 @@ import javax.servlet.http.HttpServletRequest;
 /**
  * 构建页对象，通过ServletUtil减少Controller方法上的请求参数
  */
+// public 允许其他类访问。
 public class PageBuilder {
 
     //当前页码
@@ -25,6 +31,7 @@ public class PageBuilder {
     //升序还是降序
     public static final String IS_ASC = "isAsc";
 
+    // buildPage。方法中调用 request.getParameter、page.setPageNum、page.setPageSize、page.setIsAsc、page.setOrderByColumn。返回 Page。
     public static Page buildPage(){
         Page page = new Page();
         HttpServletRequest request = ServletUtil.getRequest();

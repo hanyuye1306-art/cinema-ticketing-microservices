@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- 共享系统数据模块。提供实体、Mapper 接口及 XML 映射，同时承载跨业务服务复用的数据操作。 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<!-- modelVersion 是 Maven 项目模型格式的版本，4.0.0 与本项目的发布版本分别定义。 -->
 	<modelVersion>4.0.0</modelVersion>
+	<!-- 从 com.gouyan:gouyan 继承公共版本、属性和编译设置。未声明 relativePath 时，Maven 默认先检查上一级 pom.xml。 -->
 	<parent>
 		<artifactId>gouyan</artifactId>
 		<groupId>com.gouyan</groupId>
@@ -12,11 +15,14 @@
 	<name>gouyan-system</name>
 	<description>系统代码模块</description>
 
+	<!-- 这里声明本模块实际使用的依赖。Maven 用 groupId 和 artifactId 定位组件，省略的版本交给父工程统一管理。 -->
 	<dependencies>
+		<!-- 提供密码散列等加密工具，供系统用户服务调用 BCrypt。 -->
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-crypto</artifactId>
 		</dependency>
+		<!-- 引入共享工具与基础类型，避免各业务模块重复定义通用能力。 -->
 		<dependency>
 			<groupId>com.gouyan</groupId>
 			<artifactId>gouyan-common</artifactId>

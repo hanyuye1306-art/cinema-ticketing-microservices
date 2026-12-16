@@ -1,3 +1,4 @@
+# 检查电影远程调用与 Hystrix 响应；接收服务地址、电影 ID 和会话令牌。
 """Verify the timeout, short circuit and recovery of the local demo profile."""
 
 import json

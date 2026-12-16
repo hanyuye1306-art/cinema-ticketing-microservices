@@ -1,3 +1,8 @@
+/*
+ * 所在模块：gouyan-auth。 包：com.gouyan.web.controller.auth.account。
+ * 文件职责：测试类，用于检查相关代码在示例输入下的行为。
+ * 阅读位置：从本类可继续追踪 SysRoleDao、SysRoleServiceImpl 的实现或映射。
+ */
 package com.gouyan.web.controller.auth.account;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -17,6 +22,8 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 class AdminCrudRegressionTest {
+    // movieDateAcceptsTheDatePickerFormatDespiteGlobalTimestampFormat。方法中调用 mapper.readValue、movie.getReleaseDate、mapper.writeValueAsString。返回 void（无结果值）。
+    // 标记 JUnit 测试方法；移除后测试运行器不会发现这个方法。
     @Test
     void movieDateAcceptsTheDatePickerFormatDespiteGlobalTimestampFormat() throws Exception {
         ObjectMapper mapper = new ObjectMapper().setDateFormat(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"));
@@ -25,6 +32,8 @@ class AdminCrudRegressionTest {
         assertTrue(mapper.writeValueAsString(movie).contains("2026-11-18"));
     }
 
+    // topLevelMenuWithNoParentIsNormalizedToRoot。方法中调用 resource.setName、mapper.add、service.add、resource.getParentId、resource.getLevel。返回 void（无结果值）。
+    // 标记 JUnit 测试方法；移除后测试运行器不会发现这个方法。
     @Test
     void topLevelMenuWithNoParentIsNormalizedToRoot() {
         SysResourceMapper mapper = mock(SysResourceMapper.class);
@@ -36,6 +45,8 @@ class AdminCrudRegressionTest {
         assertEquals(0L, resource.getParentId()); assertEquals(1, resource.getLevel());
     }
 
+    // unchangedEmptyPermissionSelectionIsStillSuccessful。方法中调用 mapper.findById、mapper.findAllRights、service.allotRight。返回 void（无结果值）。
+    // 标记 JUnit 测试方法；移除后测试运行器不会发现这个方法。
     @Test
     void unchangedEmptyPermissionSelectionIsStillSuccessful() {
         SysRoleMapper mapper = mock(SysRoleMapper.class);
@@ -46,6 +57,8 @@ class AdminCrudRegressionTest {
         verify(mapper, never()).addRight(anyLong(), anyLong());
     }
 
+    // emptyDeletionAndBuiltinRoleDeletionAreRejectedBeforeSql。方法中调用 guard.check。返回 void（无结果值）。
+    // 标记 JUnit 测试方法；移除后测试运行器不会发现这个方法。
     @Test
     void emptyDeletionAndBuiltinRoleDeletionAreRejectedBeforeSql() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
@@ -55,6 +68,8 @@ class AdminCrudRegressionTest {
         verifyNoInteractions(jdbc);
     }
 
+    // hallDeletionChecksItsCompositeKey。方法中调用 jdbc.queryForObject、hall.setCinemaId、hall.setHallId。返回 void（无结果值）。
+    // 标记 JUnit 测试方法；移除后测试运行器不会发现这个方法。
     @Test
     void hallDeletionChecksItsCompositeKey() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);

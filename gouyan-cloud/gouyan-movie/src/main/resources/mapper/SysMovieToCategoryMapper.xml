@@ -2,20 +2,27 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 此文件绑定 Java 接口 com.gouyan.movie.mapper.SysMovieToCategoryMapper。接口方法名对应下方语句的 id。 -->
 <mapper namespace="com.gouyan.movie.mapper.SysMovieToCategoryMapper">
 
+    <!-- 查询入口 findAll。按 SysMovieToCategory 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findAll" parameterType="SysMovieToCategory" resultType="SysMovieToCategory">
         select * from sys_movie_to_category
+        <!-- 有条件时才添加 WHERE 并清理开头多余的 AND 或 OR。 -->
         <where>
+            <!-- 只有表达式 movieId != null and movieId != 0 成立时才把此段 SQL 拼入语句。 -->
             <if test="movieId != null and movieId != 0">and movie_id = #{movieId} </if>
+            <!-- 只有表达式 movieCategoryId != null and movieCategoryId != 0 成立时才把此段 SQL 拼入语句。 -->
             <if test="movieCategoryId != null and movieCategoryId != 0">and movie_category_id = #{movieCategoryId} </if>
         </where>
     </select>
 
+    <!-- 插入入口 add。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <insert id="add" parameterType="SysMovieToCategory">
         insert into sys_movie_to_category values(#{movieId}, #{movieCategoryId})
     </insert>
 
+    <!-- 删除入口 delete。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <delete id="delete" parameterType="SysMovieToCategory">
         delete from sys_movie_to_category where movie_id = #{movieId} and movie_category_id = #{movieCategoryId}
     </delete>

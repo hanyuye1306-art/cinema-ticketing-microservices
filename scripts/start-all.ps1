@@ -1,3 +1,4 @@
+# 解析依赖并启动选中的服务。此文件将原参数交给同目录的 manage 入口。
 [CmdletBinding()]
 param(
     [Parameter(Position=0, ValueFromRemainingArguments=$true)][string[]]$Service,
@@ -5,6 +6,7 @@ param(
     [switch]$SkipBuild,
     [switch]$Build,
     [switch]$HystrixDemo,
+    # 可指定测试库的 JDBC 地址；Parallel 控制并发启动数。
     [string]$TestDatabaseUrl,
     [ValidateRange(1, 3600)][int]$ReadyTimeoutSeconds = 180,
     [ValidateRange(1, 32)][int]$Parallel = 4

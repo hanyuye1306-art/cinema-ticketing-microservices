@@ -1,19 +1,28 @@
+# gouyan-hall 配置。缩进及原有属性值决定框架绑定结果，下方说明标出关键用途。
 spring:
+  # 数据库连接配置，包括驱动、地址和连接池参数。
   datasource:
+    # 数据库驱动实现类，负责将 JDBC 调用转换成数据库协议。
     driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.alibaba.druid.pool.DruidDataSource
+    # Druid 管理可复用的数据库连接，降低重复建连的开销。
     druid:
       # Integration tests must opt in to a separately created non-production schema.
       url: ${TEST_JDBC_URL}
       username: root
       password: ${MYSQL_PASSWORD}
 
+# MyBatis 加载 SQL 映射并把查询结果转换成 Java 对象的配置。
 mybatis:
+  # 扫描 Java 类型别名，让 XML 可使用短类名。
   type-aliases-package: com.gouyan.**.domin
+  # Mapper XML 的资源路径，classpath* 可从多个类路径位置查找。
   mapper-locations: classpath*:mapper/**/*Mapper.xml
   configuration:
+    # 开启下划线列名到 Java 驼峰属性的自动映射，例如 movie_id 对应 movieId。
     map-underscore-to-camel-case: true
 
+# 服务发现配置。注册实例后，调用方可按逻辑服务名查地址。
 eureka:
   client:
     enabled: false

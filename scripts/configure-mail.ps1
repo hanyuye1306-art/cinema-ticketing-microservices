@@ -1,4 +1,5 @@
-﻿param()
+﻿# 交互配置 Windows 本机 SMTP，验证连接后使用本机凭据存储。
+param()
 $ErrorActionPreference = 'Stop'
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { throw 'Use SMTP environment variables on macOS.' }
 $root = Split-Path $PSScriptRoot -Parent

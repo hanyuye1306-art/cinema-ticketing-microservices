@@ -1,3 +1,8 @@
+/*
+ * 所在模块：gouyan-auth。 包：com.gouyan.web.controller.auth.account。
+ * 文件职责：测试类，用于检查相关代码在示例输入下的行为。
+ * 阅读位置：从本类可继续追踪 SysUserMapper、SysUserServiceImpl 的实现或映射。
+ */
 package com.gouyan.web.controller.auth.account;
 
 import com.anji.captcha.model.common.ResponseModel;
@@ -23,6 +28,8 @@ import static org.mockito.Mockito.*;
 
 /** Real SMTP transport into a loopback-only disposable mailbox, never an external address. */
 class SmtpDeliveryTest {
+    // utf8EmailDeliveredOverSmtpCanBeUsedToResetPassword。方法中调用 server.setSoTimeout、executor.submit、sender.setHost、sender.setPort、server.getLocalPort。返回 void（无结果值）。
+    // 标记 JUnit 测试方法；移除后测试运行器不会发现这个方法。
     @Test
     void utf8EmailDeliveredOverSmtpCanBeUsedToResetPassword() throws Exception {
         ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -58,6 +65,7 @@ class SmtpDeliveryTest {
         } finally { executor.shutdownNow(); }
     }
 
+    // receive。方法中调用 server.accept、client.setSoTimeout、client.getInputStream、client.getOutputStream、output.print。参数 server（server，ServerSocket）。返回 String。
     private String receive(ServerSocket server) throws IOException {
         try (Socket client = server.accept()) {
             client.setSoTimeout(10000);
@@ -66,9 +74,11 @@ class SmtpDeliveryTest {
             output.print("220 localhost test SMTP\r\n"); output.flush();
             StringBuilder message = new StringBuilder();
             String line;
+            // 每轮先检查 ((line = input.readLine()) != null)，条件成立时执行循环体，条件为假时退出。
             while ((line = input.readLine()) != null) {
                 if (line.startsWith("DATA")) {
                     output.print("354 Send message\r\n"); output.flush();
+                    // 每轮先检查 ((line = input.readLine()) != null && !line.equals("."))，条件成立时执行循环体，条件为假时退出。
                     while ((line = input.readLine()) != null && !line.equals(".")) message.append(line).append("\r\n");
                     output.print("250 Accepted\r\n");
                 } else if (line.startsWith("QUIT")) {

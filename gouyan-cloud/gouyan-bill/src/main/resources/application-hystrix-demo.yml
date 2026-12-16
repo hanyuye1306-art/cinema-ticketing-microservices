@@ -1,9 +1,13 @@
+# gouyan-bill 配置。缩进及原有属性值决定框架绑定结果，下方说明标出关键用途。
 hystrix:
+  # 可按命令键单独配置；default 为没有专门配置的命令提供默认值。
   command:
+    # 对应账单查询电影方法 HystrixCommand 中的 commandKey。
     billMovieQuery:
       execution:
         isolation:
           thread:
+            # Hystrix 命令的执行超时上限，单位为毫秒。
             timeoutInMilliseconds: 500
     default:
       execution:
@@ -11,18 +15,29 @@ hystrix:
           enabled: true
         isolation:
           thread:
+            # Hystrix 命令的执行超时上限，单位为毫秒。
             timeoutInMilliseconds: 500
+      # 断路器根据本命令近期请求量和失败比例决定是否短时间拒绝新的真实调用。
       circuitBreaker:
+        # 统计窗口内达到此请求数后才考虑因错误率打开断路。
         requestVolumeThreshold: 5
+        # 打开断路所用的错误百分比阈值。
         errorThresholdPercentage: 50
+        # 断路开启后等待一段时间，再允许试探请求检查依赖是否恢复。
         sleepWindowInMilliseconds: 3000
       metrics:
         rollingStats:
+          # 滚动统计窗口长度，单位为毫秒。
           timeInMilliseconds: 10000
 
 gouyan-movie:
+  # Ribbon 的默认负载均衡配置，供客户端选择服务实例。
   ribbon:
+    # 客户端建立连接的等待上限，单位为毫秒。
     ConnectTimeout: 1000
+    # 建立连接后等待读取数据的上限，单位为毫秒。
     ReadTimeout: 2000
+    # 对同一目标实例的最大重试次数。
     MaxAutoRetries: 0
+    # 失败时切换到其他实例的最大重试次数。
     MaxAutoRetriesNextServer: 0

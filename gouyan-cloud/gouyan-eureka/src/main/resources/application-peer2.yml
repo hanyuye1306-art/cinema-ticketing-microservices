@@ -1,10 +1,15 @@
+# gouyan-eureka 配置。缩进及原有属性值决定框架绑定结果，下方说明标出关键用途。
 server:
   port: 7002
 
+# 服务发现配置。注册实例后，调用方可按逻辑服务名查地址。
 eureka:
   instance:
+    # 该 Eureka 实例对外使用的主机名。
     hostname: 127.0.0.1
+    # 注册表中用来区分实例的标识。占位符从前面定义的属性中取值。
     instance-id: eureka-peer2:7002
   client:
     service-url:
+      # Eureka 客户端候选注册地址，多个地址用逗号分隔；Eureka 节点的配置可只写对端。
       defaultZone: http://localhost:7001/eureka/

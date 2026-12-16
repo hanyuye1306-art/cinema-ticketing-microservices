@@ -1,7 +1,9 @@
+# gouyan-cinema 配置。缩进及原有属性值决定框架绑定结果，下方说明标出关键用途。
 # Spring 配置
 spring:
   # 数据源配置文件
   profiles:
+    # 激活配置环境。命令行可覆盖这里的值，同一个 JAR 可按不同环境启动。
     active: druid
 
   # 开发工具，配置热部署
@@ -24,18 +26,23 @@ spring:
 
   # 文件上传大小限制
   servlet:
+    # 文件上传限制，分别约束单文件和整个请求主体。
     multipart:
       enabled: true
       max-file-size: 50MB
       max-request-size: 50MB
+  # 微服务的应用名通常也是服务注册使用的逻辑名称。
   application:
     name: gouyan-cinema
 
 # Mybatis 配置
 mybatis:
+  # 扫描 Java 类型别名，让 XML 可使用短类名。
   type-aliases-package: com.gouyan.**.domin #指定封装到实体类的包，省去书写全类名
+  # Mapper XML 的资源路径，classpath* 可从多个类路径位置查找。
   mapper-locations: classpath*:mapper/**/*Mapper.xml #mapper配置文件的位置
   configuration:
+    # 开启下划线列名到 Java 驼峰属性的自动映射，例如 movie_id 对应 movieId。
     map-underscore-to-camel-case: true #配置开启驼峰式命名
 
 # logging 日志配置
@@ -46,11 +53,15 @@ logging:
 
 # pagehelper 分页插件配置
 pagehelper:
+  # 分页 SQL 使用的数据库方言。
   helperDialect: mysql
+  # 控制分页参数越界时是否按合理边界修正。
   reasonable: true
+  # 允许分页插件从调用参数中读取分页字段。
   supportMethodsArguments: true
   params: count=countSql
 
+# 配置当前进程 HTTP 监听端口，客户端连接的是具体实例的地址和端口。
 server:
   port: 9006
 
@@ -60,15 +71,19 @@ aj:
     water-mark:
 
 
+# 服务发现配置。注册实例后，调用方可按逻辑服务名查地址。
 eureka:
   client: #客户端注册进eureka服务列表内
     service-url:
       # defaultZone 提供两个 Eureka 端点，instance-id 使用服务名和当前监听端口区分实例。
       defaultZone: http://127.0.0.1:7001/eureka/,http://127.0.0.1:7002/eureka/
   instance:
+    # 注册表中用来区分实例的标识。占位符从前面定义的属性中取值。
     instance-id:  ${spring.application.name}:${server.port}
 
+# 配置 Hystrix 的失败统计、隔离、超时和断路行为。
 hystrix:
+  # 可按命令键单独配置；default 为没有专门配置的命令提供默认值。
   command:
     default:  #default全局有效，service id指定应用有效
       execution:
@@ -76,12 +91,14 @@ hystrix:
           enabled: true
         isolation:
           thread:
+            # Hystrix 命令的执行超时上限，单位为毫秒。
             timeoutInMilliseconds: 5000 #断路器超时时间，默认1000ms
 
 # 暴露基础监控端点
 management:
   endpoints:
     web:
+      # 配置经 HTTP 公开的 Actuator 端点。
       exposure:
         include: health,info
   endpoint:

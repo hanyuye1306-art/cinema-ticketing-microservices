@@ -1,3 +1,4 @@
+# 启动认证服务前准备 SMTP 环境，供 Spring 邮件客户端读取。
 # Load QQ SMTP credentials from the macOS login keychain for the Auth child only.
 load_gouyan_mac_mail() {
   [[ $(uname -s) == Darwin && ${SMTP_ENABLED:-} != false ]] || return 0

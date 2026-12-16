@@ -1,21 +1,30 @@
+# gouyan-eureka 配置。缩进及原有属性值决定框架绑定结果，下方说明标出关键用途。
 spring:
+  # 微服务的应用名通常也是服务注册使用的逻辑名称。
   application:
     name: gouyan-eureka
+  # 选择 Spring 配置环境，对应的 application-环境名.yml 会在公共配置基础上覆盖指定项。
   profiles:
+    # 激活配置环境。命令行可覆盖这里的值，同一个 JAR 可按不同环境启动。
     active: peer1
 
+# 服务发现配置。注册实例后，调用方可按逻辑服务名查地址。
 eureka:
+  # 配置当前进程 HTTP 监听端口，客户端连接的是具体实例的地址和端口。
   server:
     # Publish register/cancel changes without waiting for the read-only cache refresh.
     use-read-only-response-cache: false
   client:
+    # 是否把当前实例登记到 Eureka。
     register-with-eureka: true
+    # 是否从 Eureka 拉取注册表，供本机查询其他实例。
     fetch-registry: true
 
 # 暴露基础监控端点
 management:
   endpoints:
     web:
+      # 配置经 HTTP 公开的 Actuator 端点。
       exposure:
         include: health,info
   endpoint:

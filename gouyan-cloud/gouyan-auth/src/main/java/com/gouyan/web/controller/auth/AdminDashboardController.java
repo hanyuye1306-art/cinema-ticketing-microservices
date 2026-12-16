@@ -1,3 +1,8 @@
+/*
+ * 所在模块：gouyan-auth。 包：com.gouyan.web.controller.auth。
+ * 文件职责：HTTP 请求入口，负责接收参数、调用下层并形成响应。
+ * 阅读位置：从本类可继续追踪 SysUserService 的实现或映射。
+ */
 package com.gouyan.web.controller.auth;
 
 import com.gouyan.common.response.ResponseResult;
@@ -14,18 +19,26 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /** Aggregated dashboard data, scoped to the signed-in cinema manager when not a system admin. */
+// 声明 HTTP 控制器，并将返回值写入响应体；移除后若无替代映射配置，Spring 不会注册这些接口。
 @RestController
+// public 允许其他类访问。
 public class AdminDashboardController {
+    // jdbc 保存jdbc，JdbcTemplate 类型。在 dashboard 中使用。private 将访问限制在所属类内，final 限制再次赋值。
     private final JdbcTemplate jdbc;
+    // users 保存users，SysUserService 类型。在 dashboard 中使用。private 将访问限制在所属类内，final 限制再次赋值。
     private final SysUserService users;
+    // 构造器在 new 或 Spring 创建对象时执行，没有返回类型。参数 jdbc（jdbc，JdbcTemplate），users（users，SysUserService）。
     public AdminDashboardController(JdbcTemplate jdbc, SysUserService users) { this.jdbc = jdbc; this.users = users; }
 
+    // dashboard。方法中调用 response.setHeader、principal.toString、users.findByName、user.getRoleId、jdbc.queryForList。参数 response（响应，HttpServletResponse）。返回 统一 HTTP 响应 ResponseResult。
+    // 将 GET 请求映射到方法，通常用于查询；移除后此映射不再注册。
     @GetMapping("/sysUser/dashboard")
     public ResponseResult dashboard(HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
         Object principal = SecurityUtils.getSubject().getPrincipal();
         String name = principal == null ? null : JwtUtil.getUsername(principal.toString());
         SysUser user = name == null ? null : users.findByName(name);
+        // if 检查 (user == null || Long.valueOf(3).equals(user.getRoleId()))，成立时立即返回并跳过后续语句。
         if (user == null || Long.valueOf(3).equals(user.getRoleId())) return ResponseResult.error(403, "无权访问管理看板");
         boolean administrator = Long.valueOf(1).equals(user.getRoleId());
         Long cinemaId = null;
@@ -68,6 +81,7 @@ public class AdminDashboardController {
         return ResponseResult.success(data);
     }
 
+    // scoped。参数 first（first，Object），cinemaId（影院标识，Long）。返回 Object[]。
     private Object[] scoped(Object first, Long cinemaId) {
         return cinemaId == null ? new Object[]{first} : new Object[]{first, cinemaId};
     }

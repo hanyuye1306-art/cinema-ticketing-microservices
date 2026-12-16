@@ -1,13 +1,18 @@
+# gouyan-gateway 配置。缩进及原有属性值决定框架绑定结果，下方说明标出关键用途。
 server:
   port: 8181
 
+# Spring Boot 的配置树。缩进表示隶属关系，点号属性可以在代码中引用。
 spring:
+  # 微服务的应用名通常也是服务注册使用的逻辑名称。
   application:
     name: cloud-gateway
   devtools:
     restart:
       enabled: true
+  # 选择 Spring 配置环境，对应的 application-环境名.yml 会在公共配置基础上覆盖指定项。
   profiles:
+    # 激活配置环境。命令行可覆盖这里的值，同一个 JAR 可按不同环境启动。
     active: dev
   cloud:
     config:
@@ -17,35 +22,47 @@ spring:
       discovery:
         enabled: true
         service-id: cloud-gateway
+    # 使用 Gateway 接收和转发 HTTP 请求，路径条件与过滤器在 routes 下定义。
     gateway:
       discovery:
+        # 服务发现路由生成配置，开启后可依据发现到的服务创建路由。
         locator:
           enabled: true
+      # 逐条声明网关路由。每条包含唯一 id、转发目的地、匹配条件及过滤器。
       routes:
         # 演员、电影演员关联和演员角色。
         # 用 Path 匹配请求，以 lb:// 服务名查实例，StripPrefix=0 保留原始路径。
         - id: gouyan-actor
+          # 转发目的地。lb:// 后的名字是服务名，由负载均衡客户端解析成实例地址。
           uri: lb://gouyan-actor
+          # 请求要满足的路由条件。Path 按 URL 路径匹配，不同模式可用逗号分隔。
           predicates:
             - Path=/sysActor/**,/sysActorMovie/**,/sysActorRole/**
+          # 路由匹配后执行的处理；StripPrefix=0 保留原路径，DedupeResponseHeader 去掉指定响应头的重复项。
           filters:
             - StripPrefix=0
             - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
 
         # 用户、兴趣、角色、资源、场次、验证码与文件。
         - id: gouyan-auth
+          # 转发目的地。lb:// 后的名字是服务名，由负载均衡客户端解析成实例地址。
           uri: lb://gouyan-auth
+          # 请求要满足的路由条件。Path 按 URL 路径匹配，不同模式可用逗号分隔。
           predicates:
             - Path=/sysResource/**,/sysRole/**,/sysSession/**,/sysUser/**,/sysUserHobby/**,/captcha/**,/upload/**,/images/**
+          # 路由匹配后执行的处理；StripPrefix=0 保留原路径，DedupeResponseHeader 去掉指定响应头的重复项。
           filters:
             - StripPrefix=0
             - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
 
         # 账单以及账单发起的电影远程查询。
         - id: gouyan-bill
+          # 转发目的地。lb:// 后的名字是服务名，由负载均衡客户端解析成实例地址。
           uri: lb://gouyan-bill
+          # 请求要满足的路由条件。Path 按 URL 路径匹配，不同模式可用逗号分隔。
           predicates:
             - Path=/sysBill/**
+          # 路由匹配后执行的处理；StripPrefix=0 保留原路径，DedupeResponseHeader 去掉指定响应头的重复项。
           filters:
             - StripPrefix=0
             - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
@@ -53,50 +70,66 @@ spring:
 
         # 影院、区域与品牌。
         - id: gouyan-cinema
+          # 转发目的地。lb:// 后的名字是服务名，由负载均衡客户端解析成实例地址。
           uri: lb://gouyan-cinema
+          # 请求要满足的路由条件。Path 按 URL 路径匹配，不同模式可用逗号分隔。
           predicates:
             - Path=/sysCinemaArea/**,/sysCinemaBrand/**,/sysCinema/**
+          # 路由匹配后执行的处理；StripPrefix=0 保留原路径，DedupeResponseHeader 去掉指定响应头的重复项。
           filters:
             - StripPrefix=0
             - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
 
         # 影厅及影厅类别。
         - id: gouyan-hall
+          # 转发目的地。lb:// 后的名字是服务名，由负载均衡客户端解析成实例地址。
           uri: lb://gouyan-hall
+          # 请求要满足的路由条件。Path 按 URL 路径匹配，不同模式可用逗号分隔。
           predicates:
             - Path=/sysHallCategory/**,/sysHall/**
+          # 路由匹配后执行的处理；StripPrefix=0 保留原路径，DedupeResponseHeader 去掉指定响应头的重复项。
           filters:
             - StripPrefix=0
             - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
 
         # 电影、年代、地区、分类、电影分类关联、评论与时长。
         - id: gouyan-movie
+          # 转发目的地。lb:// 后的名字是服务名，由负载均衡客户端解析成实例地址。
           uri: lb://gouyan-movie
+          # 请求要满足的路由条件。Path 按 URL 路径匹配，不同模式可用逗号分隔。
           predicates:
             - Path=/sysMovieAge/**,/sysMovieArea/**,/sysMovieCategory/**,/sysMovieComment/**,/sysMovie/**,/sysMovieRuntime/**,/sysMovieToCategory/**
+          # 路由匹配后执行的处理；StripPrefix=0 保留原路径，DedupeResponseHeader 去掉指定响应头的重复项。
           filters:
             - StripPrefix=0
             - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
 
 
 
+# 服务发现配置。注册实例后，调用方可按逻辑服务名查地址。
 eureka:
   client: #客户端注册进eureka服务列表内
+    # 客户端刷新本地注册表缓存的周期，单位是秒。
     registry-fetch-interval-seconds: 5
     service-url:
       # defaultZone 提供两个 Eureka 端点，instance-id 使用服务名和当前监听端口区分实例。
        defaultZone: http://127.0.0.1:7001/eureka/,http://127.0.0.1:7002/eureka/
   instance:
+    # 注册表中用来区分实例的标识。占位符从前面定义的属性中取值。
     instance-id:  ${spring.application.name}:${server.port}
+    # 优先用 IP 通告实例地址，避免依赖调用方解析主机名。
     prefer-ip-address: true     #访问路径可以显示IP地址
 
+# Ribbon 的默认负载均衡配置，供客户端选择服务实例。
 ribbon:
+  # Ribbon 刷新候选实例列表的间隔，单位为毫秒；与 Eureka 拉取注册表的周期分别配置。
   ServerListRefreshInterval: 5000
 
 # 暴露基础监控端点
 management:
   endpoints:
     web:
+      # 配置经 HTTP 公开的 Actuator 端点。
       exposure:
         include: health,info
   endpoint:

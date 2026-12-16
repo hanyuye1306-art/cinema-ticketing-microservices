@@ -2,15 +2,20 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 此文件绑定 Java 接口 com.gouyan.system.mapper.SysActorMovieMapper。接口方法名对应下方语句的 id。 -->
 <mapper namespace="com.gouyan.system.mapper.SysActorMovieMapper">
 
     <!-- 三个条件可以独立组合。where 标签在有有效条件时补 WHERE，并清理首个 AND。
          只提供 movieId 时，观察返回的 actor_id 和 actor_role_id，分别区分参演者及其角色。 -->
     <select id="findAll" parameterType="SysActorMovie" resultType="SysActorMovie">
         select * from sys_actor_movie
+        <!-- 有条件时才添加 WHERE 并清理开头多余的 AND 或 OR。 -->
         <where>
+            <!-- 只有表达式 movieId != null and movieId != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="movieId != null and movieId != ''"> and movie_id = #{movieId} </if>
+            <!-- 只有表达式 actorId != null and actorId != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorId != null and actorId != ''"> and actor_id = #{actorId} </if>
+            <!-- 只有表达式 actorRoleId != null and actorRoleId != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorRoleId != null and actorRoleId != ''"> and actor_role_id = #{actorRoleId} </if>
         </where>
     </select>

@@ -2,16 +2,20 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 此文件绑定 Java 接口 com.gouyan.system.mapper.SysCinemaBrandMapper。接口方法名对应下方语句的 id。 -->
 <mapper namespace="com.gouyan.system.mapper.SysCinemaBrandMapper">
 
+    <!-- 查询入口 findAll。按 SysCinemaBrand 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findAll" resultType="SysCinemaBrand">
         select * from sys_cinema_brand
     </select>
 
+    <!-- 查询入口 findById。按 SysCinemaBrand 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findById" resultType="SysCinemaBrand" parameterType="long">
         select * from sys_cinema_brand where cinema_brand_id = #{id}
     </select>
 
+    <!-- 插入入口 add。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <insert id="add" parameterType="SysCinemaBrand">
         <!-- 将添加后的主键id传回原对象 -->
         <selectKey keyProperty="cinemaBrandId" keyColumn="cinema_brand_id" resultType="long" order="AFTER">
@@ -20,10 +24,12 @@
         insert into sys_cinema_brand(cinema_brand_name) values(#{cinemaBrandName})
     </insert>
 
+    <!-- 更新入口 update。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <update id="update" parameterType="SysCinemaBrand">
         update sys_cinema_brand set cinema_brand_name = #{cinemaBrandName} where cinema_brand_id = #{cinemaBrandId}
     </update>
 
+    <!-- 删除入口 delete。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <delete id="delete" parameterType="Long">
         delete from sys_cinema_brand where cinema_brand_id = #{id}
     </delete>

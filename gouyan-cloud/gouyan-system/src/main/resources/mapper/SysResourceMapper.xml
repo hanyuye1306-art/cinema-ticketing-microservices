@@ -2,14 +2,17 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 此文件绑定 Java 接口 com.gouyan.system.mapper.SysResourceMapper。接口方法名对应下方语句的 id。 -->
 <mapper namespace="com.gouyan.system.mapper.SysResourceMapper">
 
+    <!-- findAllMap 定义结果行如何装进 SysResource。id 标签标记对象标识，result 将列赋给属性。 -->
     <resultMap id="findAllMap" type="SysResource">
         <id property="id" column="resource_id"></id>
         <result property="name" column="resource_name"></result>
         <result property="path" column="path"></result>
         <result property="level" column="level"></result>
         <result property="parentId" column="parent_id"></result>
+        <!-- 填充单个关联对象属性 parent。使用当前结果集中对应的列；嵌套 id 帮助把连接查询产生的重复行合并。 -->
         <association property="parent" column="parent_id">
             <id property="id" column="cid"></id>
             <result property="name" column="cname"></result>
@@ -19,12 +22,14 @@
         </association>
     </resultMap>
 
+    <!-- findWithChildrenMap 定义结果行如何装进 SysResource。id 标签标记对象标识，result 将列赋给属性。 -->
     <resultMap id="findWithChildrenMap" type="SysResource">
         <id property="id" column="resource_id"></id>
         <result property="name" column="resource_name"></result>
         <result property="path" column="path"></result>
         <result property="level" column="level"></result>
         <result property="parentId" column="parent_id"></result>
+        <!-- 将关联结果装入列表属性 children。使用当前结果集中对应的列；嵌套 id 帮助把连接查询产生的重复行合并。 -->
         <collection property="children" column="resource_id" ofType="SysResource">
             <id property="id" column="cid"></id>
             <result property="name" column="cname"></result>
@@ -34,18 +39,22 @@
         </collection>
     </resultMap>
 
+    <!-- allChildrenMap 定义结果行如何装进 SysResource。id 标签标记对象标识，result 将列赋给属性。 -->
+    <!-- 菜单树来自同一张资源表的父子关联。SQL 用不同别名连接各层，两个嵌套 collection 将同一父节点的多行结果归并进 children。 -->
     <resultMap id="allChildrenMap" type="SysResource">
         <id property="id" column="resource_id"></id>
         <result property="name" column="resource_name"></result>
         <result property="path" column="path"></result>
         <result property="level" column="level"></result>
         <result property="parentId" column="parent_id"></result>
+        <!-- 将关联结果装入列表属性 children。使用当前结果集中对应的列；嵌套 id 帮助把连接查询产生的重复行合并。 -->
         <collection property="children" column="resource_id" ofType="SysResource">
             <id property="id" column="sid"></id>
             <result property="name" column="sname"></result>
             <result property="path" column="spath"></result>
             <result property="level" column="slevel"></result>
             <result property="parentId" column="sparent_id"></result>
+            <!-- 将关联结果装入列表属性 children。使用当前结果集中对应的列；嵌套 id 帮助把连接查询产生的重复行合并。 -->
             <collection property="children" column="resource_id" ofType="SysResource">
                 <id property="id" column="gsid"></id>
                 <result property="name" column="gsname"></result>
@@ -56,20 +65,24 @@
         </collection>
     </resultMap>
 
+    <!-- 查询入口 findAll。按 findAllMap 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findAll" resultMap="findAllMap">
         select sr.*, sr1.resource_id cid, sr1.resource_name cname, sr1.path cpath, sr1.parent_id cparent_id
         from sys_resource sr left join sys_resource sr1 on sr.parent_id = sr1.resource_id
     </select>
 
+    <!-- 查询入口 findWithChildren。按 findWithChildrenMap 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findWithChildren" resultMap="findWithChildrenMap">
         select sr.*, sr1.resource_id cid, sr1.resource_name cname, sr1.level clevel, sr1.path cpath, sr1.parent_id cparent_id
         from sys_resource sr join sys_resource sr1 on sr.resource_id = sr1.parent_id where sr.level = 1
     </select>
 
+    <!-- 查询入口 findByParentId。按 SysResource 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findByParentId" resultType="SysResource">
         select * from sys_resource where parent_id = #{id}
     </select>
 
+    <!-- 查询入口 findAllWithAllChildren。按 allChildrenMap 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findAllWithAllChildren" resultMap="allChildrenMap">
         select sr.*, sr1.resource_id sid, sr1.resource_name sname, sr1.path spath, sr1.level slevel, sr1.parent_id sparent_id,
         sr2.resource_id gsid, sr2.resource_name gsname, sr2.path gspath, sr2.level gslevel, sr2.parent_id gsparent_id from sys_resource sr
@@ -78,24 +91,30 @@
         where sr.level = 1
     </select>
 
+    <!-- 查询入口 findById。按 findAllMap 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findById" resultMap="findAllMap" parameterType="long">
         select sr.*, sr1.resource_id cid, sr1.resource_name cname, sr1.path cpath, sr1.level clevel, sr1.parent_id cparent_id
         from sys_resource sr left join sys_resource sr1 on sr.parent_id = sr1.resource_id where sr.resource_id = #{id}
     </select>
 
+    <!-- 插入入口 add。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <insert id="add" parameterType="SysResource">
         insert into sys_resource(
+        <!-- 只有表达式 id != null and id != 0 成立时才把此段 SQL 拼入语句。 -->
         <if test="id != null and id != 0">resource_id, </if>
         resource_name, path, level, parent_id)
         values(
+        <!-- 只有表达式 id != null and id != 0 成立时才把此段 SQL 拼入语句。 -->
         <if test="id != null and id != 0">#{id}, </if>
         #{name}, #{path}, #{level}, #{parentId})
     </insert>
 
+    <!-- 更新入口 update。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <update id="update" parameterType="SysResource">
         update sys_resource set resource_name = #{name}, path = #{path}, level = #{level}, parent_id = #{parentId} where resource_id = #{id}
     </update>
 
+    <!-- 删除入口 delete。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <delete id="delete" parameterType="Long">
         delete from sys_resource where resource_id = #{id}
     </delete>

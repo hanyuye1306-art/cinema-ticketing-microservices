@@ -1,13 +1,19 @@
+# gouyan-movie 配置。缩进及原有属性值决定框架绑定结果，下方说明标出关键用途。
 server:
   port: 9011
 
+# Spring Boot 的配置树。缩进表示隶属关系，点号属性可以在代码中引用。
 spring:
+  # 微服务的应用名通常也是服务注册使用的逻辑名称。
   application:
     name: gouyan-movie
 
+# 服务发现配置。注册实例后，调用方可按逻辑服务名查地址。
 eureka:
   client:
     service-url:
+      # Eureka 客户端候选注册地址，多个地址用逗号分隔；Eureka 节点的配置可只写对端。
       defaultZone: http://127.0.0.1:7001/eureka/,http://127.0.0.1:7002/eureka/
   instance:
+    # 注册表中用来区分实例的标识。占位符从前面定义的属性中取值。
     instance-id: gouyan-movie:9011

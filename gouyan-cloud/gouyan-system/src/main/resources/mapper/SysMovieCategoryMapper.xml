@@ -2,20 +2,25 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 此文件绑定 Java 接口 com.gouyan.system.mapper.SysMovieCategoryMapper。接口方法名对应下方语句的 id。 -->
 <mapper namespace="com.gouyan.system.mapper.SysMovieCategoryMapper">
+    <!-- 查询入口 findAll。按 SysMovieCategory 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findAll" resultType="SysMovieCategory">
         select * from sys_movie_category
     </select>
 
+    <!-- 查询入口 findById。按 SysMovieCategory 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findById" resultType="SysMovieCategory" parameterType="long">
         select * from sys_movie_category where movie_category_id = #{id}
     </select>
 
+    <!-- 查询入口 findByMovieId。按 SysMovieCategory 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findByMovieId" resultType="SysMovieCategory" parameterType="long">
         select * from sys_movie_category smc, sys_movie_to_category smtc
         where smc.movie_category_id = smtc.movie_category_id and movie_id = #{id}
     </select>
 
+    <!-- 插入入口 add。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <insert id="add" parameterType="SysMovieCategory">
         <!-- 将添加后的主键id传回原对象 -->
         <selectKey keyProperty="movieCategoryId" keyColumn="movie_category_id" resultType="long" order="AFTER">
@@ -24,10 +29,12 @@
         insert into sys_movie_category(movie_category_name) values(#{movieCategoryName})
     </insert>
 
+    <!-- 更新入口 update。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <update id="update" parameterType="SysMovieCategory">
         update sys_movie_category set movie_category_name = #{movieCategoryName} where movie_category_id = #{movieCategoryId}
     </update>
 
+    <!-- 删除入口 delete。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <delete id="delete" parameterType="Long">
         delete from sys_movie_category where movie_category_id = #{movieCategoryId}
     </delete>

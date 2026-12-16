@@ -2,12 +2,15 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 此文件绑定 Java 接口 com.gouyan.system.mapper.SysRoleMapper。接口方法名对应下方语句的 id。 -->
 <mapper namespace="com.gouyan.system.mapper.SysRoleMapper">
 
+    <!-- SysRoleMap 定义结果行如何装进 SysRole。id 标签标记对象标识，result 将列赋给属性。 -->
     <resultMap id="SysRoleMap" type="SysRole">
         <id property="roleId" column="role_id"></id>
         <result property="roleName" column="role_name"></result>
         <result property="roleDesc" column="role_desc"></result>
+        <!-- 将关联结果装入列表属性 children。取当前行的 role_id 作为参数，另调 com.gouyan.system.mapper.SysRoleMapper.findByRoleId 查询。 -->
         <collection property="children" column="role_id" ofType="SysResource" select="com.gouyan.system.mapper.SysRoleMapper.findByRoleId">
 <!--            <id property="id" column="resource_id"></id>-->
 <!--            <result property="name" column="resource_name"></result>-->
@@ -31,18 +34,21 @@
         </collection>
     </resultMap>
 
+    <!-- OneRoleMap 定义结果行如何装进 SysResource。id 标签标记对象标识，result 将列赋给属性。 -->
     <resultMap id="OneRoleMap" type="SysResource">
         <id property="id" column="resource_id"></id>
         <result property="name" column="resource_name"></result>
         <result property="path" column="path"></result>
         <result property="level" column="level"></result>
         <result property="parentId" column="parent_id"></result>
+        <!-- 将关联结果装入列表属性 children。使用当前结果集中对应的列；嵌套 id 帮助把连接查询产生的重复行合并。 -->
         <collection property="children" column="resource_id" ofType="SysResource">
             <id property="id" column="sid"></id>
             <result property="name" column="sname"></result>
             <result property="path" column="spath"></result>
             <result property="level" column="slevel"></result>
             <result property="parentId" column="sparent_id"></result>
+            <!-- 将关联结果装入列表属性 children。使用当前结果集中对应的列；嵌套 id 帮助把连接查询产生的重复行合并。 -->
             <collection property="children" column="resource_id" ofType="SysResource">
                 <id property="id" column="gsid"></id>
                 <result property="name" column="gsname"></result>
@@ -53,10 +59,12 @@
         </collection>
     </resultMap>
 
+    <!-- 查询入口 findAll。按 SysRoleMap 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findAll" resultMap="SysRoleMap">
         select * from sys_role sysr
     </select>
 
+    <!-- 查询入口 findByRoleId。按 OneRoleMap 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findByRoleId" resultMap="OneRoleMap" parameterType="Long">
         select resources.* from sys_role sysr
         left join sys_role_resource srr on sysr.role_id = srr.role_id
@@ -68,18 +76,22 @@
                     where sr.level = 1) resources on srr.resource_id = resources.gsid where sysr.role_id = #{id}
     </select>
 
+    <!-- 查询入口 findById。按 SysRole 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findById" resultType="SysRole" parameterType="long">
         select * from sys_role where role_id = #{id}
     </select>
 
+    <!-- 插入入口 add。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <insert id="add" parameterType="SysRole">
         insert into sys_role(role_name, role_desc) values(#{roleName}, #{roleDesc})
     </insert>
 
+    <!-- 更新入口 update。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <update id="update" parameterType="SysRole">
         update sys_role set role_name = #{roleName}, role_desc = #{roleDesc} where role_id = #{roleId}
     </update>
 
+    <!-- 删除入口 delete。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <delete id="delete" parameterType="Long">
         delete from sys_role where role_id = #{id}
     </delete>

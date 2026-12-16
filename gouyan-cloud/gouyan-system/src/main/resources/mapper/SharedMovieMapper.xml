@@ -2,17 +2,23 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 此文件绑定 Java 接口 com.gouyan.system.mapper.SharedMovieMapper。接口方法名对应下方语句的 id。 -->
 <mapper namespace="com.gouyan.system.mapper.SharedMovieMapper">
 
+    <!-- SysMovieResult 定义结果行如何装进 SysMovie。id 标签标记对象标识，result 将列赋给属性。 -->
     <resultMap id="SysMovieResult" type="SysMovie">
         <id property="movieId" column="movie_id"></id>
         <result property="movieAreaId" column="movie_area_id"></result>
         <result property="movieAgeId" column="movie_age_id"></result>
+        <!-- 填充单个关联对象属性 sysMovieArea。取当前行的 movie_area_id 作为参数，另调 com.gouyan.system.mapper.SysMovieAreaMapper.findById 查询。 -->
         <association property="sysMovieArea" column="movie_area_id" select="com.gouyan.system.mapper.SysMovieAreaMapper.findById"></association>
+        <!-- 填充单个关联对象属性 sysMovieAge。取当前行的 movie_age_id 作为参数，另调 com.gouyan.system.mapper.SysMovieAgeMapper.findById 查询。 -->
         <association property="sysMovieAge" column="movie_age_id" select="com.gouyan.system.mapper.SysMovieAgeMapper.findById"></association>
+        <!-- 将关联结果装入列表属性 movieCategoryList。取当前行的 movie_id 作为参数，另调 com.gouyan.system.mapper.SysMovieCategoryMapper.findByMovieId 查询。 -->
         <collection property="movieCategoryList" column="movie_id" select="com.gouyan.system.mapper.SysMovieCategoryMapper.findByMovieId"></collection>
     </resultMap>
 
+    <!-- CinemaMovieMap 定义结果行如何装进 SysMovie。id 标签标记对象标识，result 将列赋给属性。 -->
     <resultMap id="CinemaMovieMap" type="SysMovie">
         <id property="movieId" column="movie_id"></id>
         <result property="movieNameCn" column="movie_name_cn"></result>
@@ -27,55 +33,80 @@
         <result property="movieRateNum" column="movie_rate_num"></result>
         <result property="movieIntroduction" column="movie_introduction"></result>
         <result property="moviePictures" column="movie_pictures"></result>
+        <!-- 填充单个关联对象属性 sysMovieArea。取当前行的 movie_area_id 作为参数，另调 com.gouyan.system.mapper.SysMovieAreaMapper.findById 查询。 -->
         <association property="sysMovieArea" column="movie_area_id" select="com.gouyan.system.mapper.SysMovieAreaMapper.findById"></association>
+        <!-- 填充单个关联对象属性 sysMovieAge。取当前行的 movie_age_id 作为参数，另调 com.gouyan.system.mapper.SysMovieAgeMapper.findById 查询。 -->
         <association property="sysMovieAge" column="movie_age_id" select="com.gouyan.system.mapper.SysMovieAgeMapper.findById"></association>
+        <!-- 将关联结果装入列表属性 movieCategoryList。取当前行的 movie_id 作为参数，另调 com.gouyan.system.mapper.SysMovieCategoryMapper.findByMovieId 查询。 -->
         <collection property="movieCategoryList" ofType="SysMovieCategory" column="movie_id" select="com.gouyan.system.mapper.SysMovieCategoryMapper.findByMovieId"></collection>
+        <!-- 将关联结果装入列表属性 majorActorNameList。取当前行的 movie_id 作为参数，另调 com.gouyan.system.mapper.SysActorMapper.findMajorActorNames 查询。 -->
         <collection property="majorActorNameList" ofType="String" column="movie_id" select="com.gouyan.system.mapper.SysActorMapper.findMajorActorNames"></collection>
     </resultMap>
 
+    <!-- 复用 SQL 片段，由 include 引入。 -->
     <sql id="findByIdSql">
         select * from sys_movie where movie_id = #{id}
     </sql>
 
+    <!-- 查询入口 findById。按 SysMovieResult 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findById" resultMap="SysMovieResult" parameterType="long">
         <include refid="findByIdSql"/>
     </select>
 
+    <!-- 复用 SQL 片段，由 include 引入。 -->
     <sql id="findByCinemaIdSql">
         select distinct sm.* from sys_movie sm
         join sys_session ss on sm.movie_id = ss.movie_id
         where ss.cinema_id = #{id} and ss.session_date &gt;= CURDATE() and ss.session_date &lt; ADDDATE(curdate(),20)
     </sql>
 
+    <!-- 查询入口 findByCinemaId。按 CinemaMovieMap 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findByCinemaId" parameterType="Long" resultMap="CinemaMovieMap">
         <include refid="findByCinemaIdSql"/>
     </select>
+    <!-- 复用 SQL 片段，由 include 引入。 -->
     <sql id="findOneSql">
         select * from sys_movie where movie_id = #{id}
     </sql>
 
+    <!-- 查询入口 findOne。按 SysMovie 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findOne" resultType="SysMovie" parameterType="long">
         <include refid="findOneSql"/>
     </select>
+    <!-- 复用 SQL 片段，由 include 引入。 -->
     <sql id="updateSql">
         update sys_movie
         set
+        <!-- 只有表达式  movieNameCn != null and movieNameCn != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test=" movieNameCn != null and movieNameCn != ''">movie_name_cn = #{movieNameCn},</if>
+        <!-- 只有表达式  movieNameEn != null and movieNameEn != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test=" movieNameEn != null and movieNameEn != ''">movie_name_en = #{movieNameEn},</if>
+        <!-- 只有表达式  movieLength != null and movieLength != 0 成立时才把此段 SQL 拼入语句。 -->
         <if test=" movieLength != null and movieLength != 0">movie_length = #{movieLength},</if>
+        <!-- 只有表达式  moviePoster != null and moviePoster != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test=" moviePoster != null and moviePoster != ''">movie_poster = #{moviePoster},</if>
+        <!-- 只有表达式  movieAreaId != null and movieAreaId != 0 成立时才把此段 SQL 拼入语句。 -->
         <if test=" movieAreaId != null and movieAreaId != 0">movie_area_id = #{movieAreaId},</if>
+        <!-- 只有表达式  movieIntroduction != null and movieIntroduction != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test=" movieIntroduction != null and movieIntroduction != ''">movie_introduction = #{movieIntroduction},</if>
+        <!-- 只有表达式  releaseDate != null 成立时才把此段 SQL 拼入语句。 -->
         <if test=" releaseDate != null">release_date = #{releaseDate},</if>
+        <!-- 只有表达式  movieScore != null 成立时才把此段 SQL 拼入语句。 -->
         <if test=" movieScore != null">movie_score = #{movieScore},</if>
+        <!-- 只有表达式  movieBoxOffice != null 成立时才把此段 SQL 拼入语句。 -->
         <if test=" movieBoxOffice != null">movie_box_office = #{movieBoxOffice},</if>
+        <!-- 只有表达式  movieRateNum != null 成立时才把此段 SQL 拼入语句。 -->
         <if test=" movieRateNum != null">movie_rate_num = #{movieRateNum},</if>
+        <!-- 只有表达式  moviePictures != null and moviePictures != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test=" moviePictures != null and moviePictures != ''">movie_pictures = #{moviePictures},</if>
+        <!-- 只有表达式  movieAgeId == null or movieAgeId == 0 成立时才把此段 SQL 拼入语句。 -->
         <if test=" movieAgeId == null or movieAgeId == 0">movie_age_id = 1 </if>
+        <!-- 只有表达式 movieAgeId != null and movieAgeId != 0 成立时才把此段 SQL 拼入语句。 -->
         <if test="movieAgeId != null and movieAgeId != 0">movie_age_id = #{movieAgeId} </if>
         where movie_id = #{movieId}
     </sql>
 
+    <!-- 更新入口 update。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <update id="update" parameterType="SysMovie">
         <include refid="updateSql"/>
     </update>

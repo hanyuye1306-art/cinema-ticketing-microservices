@@ -21,25 +21,40 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- Table structure for sys_actor
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_actor`;
+-- 演员资料。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_actor`  (
+  -- 演员id。类型为 大整数。新增时由数据库分配编号。
   `actor_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '演员id',
+  -- 演员名字。类型为 限长文本。写入时必须有值。
   `actor_name` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '演员名字',
+  -- 演员照片。类型为 限长文本。
   `actor_photo` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '演员照片',
+  -- 演员身高。类型为 定点小数。
   `actor_height` decimal(10, 2) UNSIGNED NULL DEFAULT NULL COMMENT '演员身高',
+  -- 演员年龄。类型为 小整数。
   `actor_age` tinyint UNSIGNED NULL DEFAULT NULL COMMENT '演员年龄',
+  -- 演员性别,1为男，0为女。类型为 小整数。写入时必须有值。
   `actor_gender` tinyint UNSIGNED NOT NULL COMMENT '演员性别,1为男，0为女',
+  -- 毕业院校。类型为 限长文本。
   `actor_school` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '毕业院校',
+  -- 演员民族。类型为 限长文本。
   `actor_nation` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '演员民族',
+  -- 演员血型。类型为 限长文本。
   `actor_blood_type` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '演员血型',
+  -- 演员信息。类型为 限长文本。
   `actor_constellation` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '演员信息',
+  -- 演员国籍。类型为 限长文本。
   `actor_nationality` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '演员国籍',
+  -- 演员详细信息。类型为 限长文本。
   `actor_information` varchar(1000) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '演员详细信息',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`actor_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 25 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_actor
 -- ----------------------------
+-- 向 sys_actor 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_actor` VALUES (1, '张译', '[\"/images/actor/2020/12/15/38e18649714344e99f7b34bbb3de82e3.jpg\"]', 178.00, 42, 1, NULL, '汉族', ' A型', '水瓶座', '中国', '张译，1997年至2006年服役于北京军区政治部战友话剧团。2006年，主演电视剧《士兵突击》。2009年，主演抗战剧《我的团长我的团》，并凭借该角色获得2009中国电视榜“最深入人心电视形象”的荣誉；9月，主演孔笙执导的抗战剧《生死线》。2014年9月，主演打拐题材电影《亲爱的》，并凭借饰演的韩德忠一角获得第30届中国电影金鸡奖最佳男配角奖。2015年5月，主演电影《山河故人》。2016年9月，主演悬疑影片《追凶者也》，并凭借该片获得第八届中国电影导演协会年度男演员奖。2017年6月，凭借电视剧《鸡毛飞上天》获第23届上海电视节白玉兰奖最佳男主角奖。2018年2月16日，主演中国首部现代化海军题材电影《红海行动》全国上映，获得36亿的票房成绩。2019年1月，主演的剧情片《一秒钟》入围柏林电影节主竞赛单元，电影《攀登者》《我和我的祖国》于国庆档上映 。');
 INSERT INTO `sys_actor` VALUES (2, '乔杉', '[\"/images/actor/2020/12/15/0bea348e519b4e19a9f4745275de1550.jpg\"]', 175.00, 36, 1, ' 中央戏剧学院表演系', '汉族', 'O型', '巨蟹座', '中国', '乔杉，演员，毕业于中央戏剧学院表演系。2010年，以爱笑兄弟的身份开始在辽宁卫视播出的综艺节目《谁是主角》中担任表演嘉宾。2012年，开始在系列网络喜剧《屌丝男士》中饰演大保健金牌会员。2014年，主演年代喜剧《傻儿传奇》。2015年4月，主演都市浪漫爱情电影《约定倒计时》；7月，因主演《三分之三场婚礼》而获得中国国际微电影节最佳男演员。2016年，参演《傻儿传奇之抗战到底》；同年，主演的电影《情圣》上映。2016年2月7日，在央视春晚联欢晚会上表演小品《快递小乔》；9月8日，宣布乔杉工作室暨杉宇文化传媒公司成立。2017年6月，其加盟的综艺《挑战的法则》播出；7月13日，其参演的电影《悟空传》上映；21日，其参演的电影《父子雄兵》上映；9月29日，其主演的喜剧电影《缝纫机乐队》上映。2018年2月17日，主演的都市轻喜剧《越活越来劲》播出。其他作品有《王者联盟》《爱笑会议室》《爱情的士》《大村官》《转型团伙》《欢乐喜剧人 第三季》《笑声传奇 第一季》《爱上试睡师》等。');
 INSERT INTO `sys_actor` VALUES (3, '吴京', '[\"/images/actor/2020/12/15/fd0e1006adb14f39818608ef8ecfb988.jpg\"]', 175.00, 46, 1, '北京体育大学', '满族', 'A型', ' 白羊座', '中国', '吴京，著名功夫演员、导演、编剧，毕业于北京体育大学。1989年，进入北京市武术队。1994年，获得全国武术比赛精英赛枪术、对练冠军。1995年，参演个人首部电影《功夫小子闯情关》，正式进入演艺圈。1998年，主演电视剧《太极宗师》。1999年，出演袁和平导演的电视剧《小李飞刀》，并饰演阿飞一角。2001年，主演电视剧《江山儿女几多情》。2005年，参演叶伟信执导的电影《杀破狼》。2007年，凭借电影《男儿本色》获第44届台湾电影金马奖最佳男配角提名。2008年，自导自演电影《狼牙》。2010年，主演警匪动作电影《西风烈》。2012年，主演的电视剧《我是特种兵2》播出。2013年1月，获得搜狐时尚盛典年度时尚男明星奖。2014年5月11日，与主持人谢楠在北京举行结婚；8月25日，二人的儿子出生，取名吴所谓。2015年4月2日，自编自导自演的电影《战狼》在全国上映，并凭借该片荣获第20届华鼎奖最佳编剧奖、最佳新锐导演奖；6月18日，主演电影《杀破狼2》全国上映。2016年11月，当选中国文学艺术界联合会第十届全委会委员。2017年7月27日，执导并主演的电影《战狼2》上映，该片打破中国内地票房纪录以及全球单一市场单片票房纪录；11月12日，参演的电影《功守道》上映。2018年1月，荣获2017微博之夜年度导演奖；2月16日，主演的电影《祖宗十九代》全国上映；3月9日，参加的大型人文艺术类节目《信中国》播出。其他作品还有《分手大师》《危城》《大话西游3》等；参与的节目有《真星话大冒险 第一季》《春妮的周末时光》《开心剧乐部 第一季》等。');
@@ -79,16 +94,22 @@ INSERT INTO `sys_actor` VALUES (34, '张小斐', '[\"/images/actor/modern/zhang-
 -- Table structure for sys_actor_movie
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_actor_movie`;
+-- 演员与电影的关联，可记录演员在电影中的角色。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_actor_movie`  (
+  -- 电影id。类型为 大整数。写入时必须有值。业务关联 sys_movie；是否数据库外键以约束定义为准。
   `movie_id` bigint UNSIGNED NOT NULL COMMENT '电影id',
+  -- 演员id。类型为 大整数。写入时必须有值。业务关联 sys_actor；是否数据库外键以约束定义为准。
   `actor_id` bigint UNSIGNED NOT NULL COMMENT '演员id',
+  -- 参演角色id。类型为 大整数。写入时必须有值。
   `actor_role_Id` bigint UNSIGNED NOT NULL COMMENT '参演角色id',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`movie_id`, `actor_id`, `actor_role_Id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_actor_movie
 -- ----------------------------
+-- 向 sys_actor_movie 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_actor_movie` VALUES (1, 1, 2);
 INSERT INTO `sys_actor_movie` VALUES (1, 2, 2);
 INSERT INTO `sys_actor_movie` VALUES (1, 3, 2);
@@ -202,15 +223,20 @@ INSERT INTO `sys_actor_movie` VALUES (22, 31, 2);
 -- Table structure for sys_actor_role
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_actor_role`;
+-- 演员参与电影时的角色类别。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_actor_role`  (
+  -- 参演角色id。类型为 大整数。新增时由数据库分配编号。
   `actor_role_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '参演角色id',
+  -- 参演角色名称。类型为 限长文本。写入时必须有值。
   `actor_role_name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '参演角色名称',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`actor_role_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_actor_role
 -- ----------------------------
+-- 向 sys_actor_role 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_actor_role` VALUES (1, '导演');
 INSERT INTO `sys_actor_role` VALUES (2, '演员');
 INSERT INTO `sys_actor_role` VALUES (3, '编剧');
@@ -230,19 +256,28 @@ INSERT INTO `sys_actor_role` VALUES (15, '其他');
 -- Table structure for sys_bill
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_bill`;
+-- 订单，关联下单用户与场次。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_bill`  (
+  -- 订单id。类型为 大整数。新增时由数据库分配编号。
   `bill_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '订单id',
+  -- 订单状态，1表示已完成，0表示未支付。类型为 小整数。写入时必须有值。
   `bill_state` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '订单状态，1表示已完成，0表示未支付',
+  -- 用户id。类型为 大整数。写入时必须有值。业务关联 sys_user；是否数据库外键以约束定义为准。
   `user_id` bigint UNSIGNED NOT NULL COMMENT '用户id',
+  -- 场次id。类型为 大整数。写入时必须有值。业务关联 sys_session；是否数据库外键以约束定义为准。
   `session_id` bigint UNSIGNED NOT NULL COMMENT '场次id',
+  -- 购买的座位号，可能为多个，使用json传输。类型为 JSON 结构。写入时必须有值。
   `seats` json NOT NULL COMMENT '购买的座位号，可能为多个，使用json传输',
+  -- 订单日期。类型为 日期及时间。写入时必须有值。
   `bill_date` datetime NOT NULL COMMENT '订单日期',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`bill_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 13 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_bill
 -- ----------------------------
+-- 向 sys_bill 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_bill` VALUES (1, 1, 1, 17, '[\"1排4号\", \"1排1号\"]', '2020-11-30 16:44:02');
 INSERT INTO `sys_bill` VALUES (2, 1, 1, 16, '[\"3排4号\", \"2排5号\"]', '2020-12-24 16:15:04');
 INSERT INTO `sys_bill` VALUES (6, 1, 1, 19, '[\"3排4号\", \"2排5号\"]', '2020-11-30 16:42:33');
@@ -274,23 +309,36 @@ END;
 -- Table structure for sys_cinema
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_cinema`;
+-- 影院及服务信息。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_cinema`  (
+  -- 影院id。类型为 大整数。新增时由数据库分配编号。
   `cinema_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '影院id',
+  -- 影院名。类型为 限长文本。写入时必须有值。
   `cinema_name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '影院名',
+  -- 影院品牌id。类型为 大整数。写入时必须有值。
   `cinema_brand_id` bigint UNSIGNED NOT NULL COMMENT '影院品牌id',
+  -- 影院图片，json类型存储多张图片。类型为 JSON 结构。
   `cinema_picture` json NULL COMMENT '影院图片，json类型存储多张图片',
+  -- 能否改签，1表示可以，0表示不能。类型为 小整数。写入时必须有值。
   `is_ticket_changed` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '能否改签，1表示可以，0表示不能',
+  -- 能否退款，1表示可以，0表示不能。类型为 小整数。写入时必须有值。
   `is_refunded` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '能否退款，1表示可以，0表示不能',
+  -- 所属区域id。类型为 大整数。写入时必须有值。业务关联 sys_cinema_area；是否数据库外键以约束定义为准。
   `cinema_area_id` bigint UNSIGNED NOT NULL COMMENT '所属区域id',
+  -- 详细地址。类型为 限长文本。
   `cinema_address` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '详细地址',
+  -- 联系人(负责人)id。类型为 大整数。写入时必须有值。业务关联 sys_user；是否数据库外键以约束定义为准。
   `user_id` bigint UNSIGNED NOT NULL COMMENT '联系人(负责人)id',
+  -- 影院入驻日期。类型为 仅日期。
   `entry_date` date NULL DEFAULT NULL COMMENT '影院入驻日期',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`cinema_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_cinema
 -- ----------------------------
+-- 向 sys_cinema 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_cinema` VALUES (1, '万达影城（经开万达广场店）', 1, '[\"/images/cinema/2020/12/15/7637f53964374e1294732dd37509648a.jpg\", \"/images/cinema/2020/12/15/32865c43eb424de08d1c2c65e0588f10.jpg\"]', 1, 1, 2, '金州区经济技术开发区辽河西路117号万达广场四楼', 1, '2020-02-02');
 INSERT INTO `sys_cinema` VALUES (2, '万达影城（港汇店）', 1, '[\"/images/cinema/2020/12/15/e55fa50224ce42caa0e1b1871663fb79.jpg\", \"/images/cinema/2020/12/15/4f18270b91ea47e691d4f2e71321ec89.jpg\", \"/images/cinema/2020/12/15/de03f508ee8f4c0181254bcf9cc5a2ab.jpg\"]', 1, 0, 3, '中山区天津街国泰港汇中心6层（新世界百货西侧）', 2, '2019-02-13');
 INSERT INTO `sys_cinema` VALUES (3, '中影华臣影城（黑石礁富丽庭店）', 2, '[\"/images/cinema/2020/12/15/4bfaf8909ea845139b176ae0c60d152b.jpg\", \"/images/cinema/2020/12/15/a8a9ce5f97fc4e8f94af491981e0098f.jpg\"]', 1, 1, 4, '沙河口区中山路673号富丽庭生活广场3F', 3, '2019-12-27');
@@ -307,17 +355,24 @@ INSERT INTO `sys_cinema` VALUES (11, '佳兆业国际影城（佳兆业店）', 
 -- Table structure for sys_cinema_area
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_cinema_area`;
+-- 影院区域字典。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_cinema_area`  (
+  -- 主键区域id。类型为 大整数。新增时由数据库分配编号。
   `cinema_area_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键区域id',
+  -- 区域所属省份。类型为 限长文本。写入时必须有值。
   `province` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '区域所属省份',
+  -- 区域所属市。类型为 限长文本。写入时必须有值。
   `city` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '区域所属市',
+  -- 区域名称。类型为 限长文本。写入时必须有值。
   `cinema_area_name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '区域名称',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`cinema_area_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_cinema_area
 -- ----------------------------
+-- 向 sys_cinema_area 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_cinema_area` VALUES (1, '辽宁省', '大连市', '甘井子区');
 INSERT INTO `sys_cinema_area` VALUES (2, '辽宁省', '大连市', '金州区');
 INSERT INTO `sys_cinema_area` VALUES (3, '辽宁省', '大连市', '中山区');
@@ -334,15 +389,20 @@ INSERT INTO `sys_cinema_area` VALUES (11, '辽宁省', '大连市', '金石滩')
 -- Table structure for sys_cinema_brand
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_cinema_brand`;
+-- 影院品牌字典。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_cinema_brand`  (
+  -- 影院品牌id。类型为 大整数。新增时由数据库分配编号。
   `cinema_brand_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '影院品牌id',
+  -- 影院品牌名称。类型为 限长文本。写入时必须有值。
   `cinema_brand_name` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '影院品牌名称',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`cinema_brand_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 18 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_cinema_brand
 -- ----------------------------
+-- 向 sys_cinema_brand 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_cinema_brand` VALUES (1, '万达影城');
 INSERT INTO `sys_cinema_brand` VALUES (2, '华臣影城');
 INSERT INTO `sys_cinema_brand` VALUES (3, '博纳国际影城');
@@ -366,23 +426,36 @@ INSERT INTO `sys_cinema_brand` VALUES (18, '其他');
 -- Table structure for sys_hall
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_hall`;
+-- 影院下的影厅及座位布局。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_hall`  (
+  -- 影院id。类型为 大整数。写入时必须有值。业务关联 sys_cinema；是否数据库外键以约束定义为准。
   `cinema_id` bigint UNSIGNED NOT NULL COMMENT '影院id',
+  -- 影厅id。类型为 大整数。写入时必须有值。
   `hall_id` bigint UNSIGNED NOT NULL COMMENT '影厅id',
+  -- 影厅名称。类型为 限长文本。写入时必须有值。
   `hall_name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '影厅名称',
+  -- 影厅类别id。类型为 大整数。写入时必须有值。业务关联 sys_hall_category；是否数据库外键以约束定义为准。
   `hall_category_id` bigint UNSIGNED NOT NULL COMMENT '影厅类别id',
+  -- 排开始编号，如1排/A排，默认1排。类型为 限长文本。
   `row_start` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT '1' COMMENT '排开始编号，如1排/A排，默认1排',
+  -- 排数，默认10。类型为 smallint。
   `row_nums` smallint UNSIGNED NULL DEFAULT 10 COMMENT '排数，默认10',
+  -- 每排的座位数，默认18。类型为 smallint。
   `seat_nums_row` smallint UNSIGNED NULL DEFAULT 18 COMMENT '每排的座位数，默认18',
+  -- 总可用座位数，用于判断影厅是否做满，默认180。类型为 smallint。
   `seat_nums` smallint UNSIGNED NULL DEFAULT 180 COMMENT '总可用座位数，用于判断影厅是否做满，默认180',
+  -- 所有座位的状态，0表示可用，1表示禁用，2表示售出，在场次表中体现。类型为 JSON 结构。
   `seat_state` json NULL COMMENT '所有座位的状态，0表示可用，1表示禁用，2表示售出，在场次表中体现',
+  -- 影厅状态，1表示启用，0表示未启用。类型为 小整数。
   `hall_state` tinyint NULL DEFAULT NULL COMMENT '影厅状态，1表示启用，0表示未启用',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`cinema_id`, `hall_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_hall
 -- ----------------------------
+-- 向 sys_hall 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_hall` VALUES (1, 1, '1号激光厅', 1, '1', 10, 10, 94, '{\"1\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"2\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"3\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"4\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"5\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"6\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"7\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"8\": [0, 0, 0, 0, 1, 1, 0, 0, 0, 0], \"9\": [0, 0, 0, 0, 1, 1, 0, 0, 0, 0], \"10\": [0, 0, 0, 0, 1, 1, 0, 0, 0, 0]}', 1);
 INSERT INTO `sys_hall` VALUES (1, 2, '2号厅', 2, '1', 10, 18, 160, '{\"1\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"2\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"3\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"4\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"5\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"6\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"7\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"8\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"9\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"10\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]}', 1);
 INSERT INTO `sys_hall` VALUES (1, 3, '3号厅', 4, '1', 7, 7, 49, '{\"1\": [0, 0, 0, 0, 0, 0, 0], \"2\": [0, 0, 0, 0, 0, 0, 0], \"3\": [0, 0, 0, 0, 0, 0, 0], \"4\": [0, 0, 0, 0, 0, 0, 0], \"5\": [0, 0, 0, 0, 0, 0, 0], \"6\": [0, 0, 0, 0, 0, 0, 0], \"7\": [0, 0, 0, 0, 0, 0, 0]}', 1);
@@ -403,15 +476,20 @@ INSERT INTO `sys_hall` VALUES (5, 2, '2号60帧厅', 13, '1', 10, 10, 100, '{\"1
 -- Table structure for sys_hall_category
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_hall_category`;
+-- 影厅类别字典。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_hall_category`  (
+  -- 影厅类别ID。类型为 大整数。新增时由数据库分配编号。
   `hall_category_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '影厅类别ID',
+  -- 影厅类别名称。类型为 限长文本。写入时必须有值。
   `hall_category_name` varchar(32) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '影厅类别名称',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`hall_category_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_hall_category
 -- ----------------------------
+-- 向 sys_hall_category 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_hall_category` VALUES (1, '激光厅');
 INSERT INTO `sys_hall_category` VALUES (2, 'IMAX厅');
 INSERT INTO `sys_hall_category` VALUES (3, 'CGS中国巨幕厅');
@@ -432,26 +510,42 @@ INSERT INTO `sys_hall_category` VALUES (15, 'MX4D厅');
 -- Table structure for sys_movie
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_movie`;
+-- 电影资料、上映信息与统计。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_movie`  (
+  -- 主键电影id。类型为 大整数。新增时由数据库分配编号。
   `movie_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键电影id',
+  -- 电影中文名。类型为 限长文本。写入时必须有值。
   `movie_name_cn` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '电影中文名',
+  -- 电影英文名。类型为 限长文本。写入时必须有值。
   `movie_name_en` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '电影英文名',
+  -- 电影时长(单位: 分钟)。类型为 整数。
   `movie_length` int NULL DEFAULT NULL COMMENT '电影时长(单位: 分钟)',
+  -- 电影海报。类型为 限长文本。
   `movie_poster` varchar(10000) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '电影海报',
+  -- 电影区域id。类型为 大整数。写入时必须有值。业务关联 sys_movie_area；是否数据库外键以约束定义为准。
   `movie_area_id` bigint UNSIGNED NOT NULL COMMENT '电影区域id',
+  -- 影片年代id。类型为 大整数。写入时必须有值。业务关联 sys_movie_age；是否数据库外键以约束定义为准。
   `movie_age_id` bigint UNSIGNED NOT NULL COMMENT '影片年代id',
+  -- 上映时间。类型为 日期及时间。
   `release_date` datetime NULL DEFAULT NULL COMMENT '上映时间',
+  -- 电影评分。类型为 定点小数。写入时必须有值。
   `movie_score` decimal(3, 1) UNSIGNED NOT NULL DEFAULT 0.0 COMMENT '电影评分',
+  -- 电影总票房。类型为 定点小数。写入时必须有值。
   `movie_box_office` decimal(20, 2) UNSIGNED NOT NULL DEFAULT 0.00 COMMENT '电影总票房',
+  -- 评分人数。类型为 整数。
   `movie_rate_num` int UNSIGNED NULL DEFAULT 0 COMMENT '评分人数',
+  -- 电影简介。类型为 限长文本。
   `movie_introduction` varchar(10000) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '电影简介',
+  -- 电影图集。类型为 JSON 结构。
   `movie_pictures` json NULL COMMENT '电影图集',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`movie_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 20 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_movie
 -- ----------------------------
+-- 向 sys_movie 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_movie` VALUES (1, '送你一朵小红花', 'A Little Red Flower', 128, '[\"/images/movie/2020/12/15/4425e22bc1264164a2fbdd01d56cd939.jpg\"]', 1, 1, '2020-12-31 18:00:00', 8.6, 144.00, 7, '两个抗癌家庭，两组生活轨迹。影片讲述了一个温情的现实故事，思考和直面了每一个普通人都会面临的终极问题——想象死亡随时可能到来，我们唯一要做的就是爱和珍惜。', '[\"/images/movie/2020/12/15/2886b23c40ba4c57829c8938b10aeedb.jpg\", \"/images/movie/2020/12/15/00733b7ceb284b26ac43fa93f20fd991.jpg\", \"/images/movie/2020/12/15/208998f6cd4e410f85db05631faca4c4.jpg\", \"/images/movie/2020/12/15/16fabc3258a843f28beccab37041fa80.jpg\"]');
 INSERT INTO `sys_movie` VALUES (2, '如果声音不记得', 'The End of Endless Love', 102, '[\"/images/movie/2020/12/15/9fc80b23da4847cc8a98c65abb14148f.jpg\"]', 1, 1, '2020-12-04 00:00:00', 7.2, 12.00, 7, '如果你喜欢的女孩，得了抑郁症，你该怎么办？辛唐（孙晨竣 饰）拥有通过声音给他人制造快乐的能力，但对同一人使用三次后，性命就会和此人绑定，只有对方开心，辛唐才能活命。偶然，辛唐救下准备自杀的同校网络红人吉择（章若楠 饰），两人借此绑定。吉择表面开朗，但实际患了抑郁症。辛唐最初为了活下去，费尽心思让吉择开心，而后续也真的投入深情。遗憾辛唐的秘密总会败露，而吉择暗黑的过往也在网络上被人揭开....愿爱情的温暖，能治愈抑郁的青春。', '[\"/images/movie/2020/12/15/75caecc71ba345a690e1e2c661ea7f3a.jpg\"]');
 INSERT INTO `sys_movie` VALUES (3, '金刚川', 'The Sacrifice', 122, '[\"/images/movie/2020/12/15/cd079baa53ab4caa8bf7e984ff59b11c.jpg\"]', 1, 1, '2020-10-23 08:00:00', 9.0, 0.00, 1, '1953年，抗美援朝战争进入最终阶段，志愿军在金城发动最后一场大型战役。为在指定时间到达，向 金城前线投放更多战力，志愿军战士们在物资匮乏、武装悬殊的情况下，不断抵御敌机狂轰滥炸，以血肉之躯一次次修补战火中的木桥。一段鲜为人知的历史，在暗流涌动的金刚川上徐徐展开......', '[]');
@@ -512,15 +606,20 @@ END;
 -- Table structure for sys_movie_age
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_movie_age`;
+-- 电影年代字典。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_movie_age`  (
+  -- 主键id。类型为 大整数。新增时由数据库分配编号。
   `movie_age_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键id',
+  -- 年代名称。类型为 限长文本。
   `movie_age_name` varchar(32) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '年代名称',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`movie_age_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_movie_age
 -- ----------------------------
+-- 向 sys_movie_age 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_movie_age` VALUES (1, '2020');
 INSERT INTO `sys_movie_age` VALUES (2, '2019');
 INSERT INTO `sys_movie_age` VALUES (3, '2018');
@@ -541,15 +640,20 @@ INSERT INTO `sys_movie_age` VALUES (15, '更早');
 -- Table structure for sys_movie_area
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_movie_area`;
+-- 电影地区字典。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_movie_area`  (
+  -- 电影区域id。类型为 大整数。新增时由数据库分配编号。
   `movie_area_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '电影区域id',
+  -- 电影区域名称。类型为 限长文本。写入时必须有值。
   `movie_area_name` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '电影区域名称',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`movie_area_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 18 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_movie_area
 -- ----------------------------
+-- 向 sys_movie_area 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_movie_area` VALUES (1, '大陆');
 INSERT INTO `sys_movie_area` VALUES (2, '美国');
 INSERT INTO `sys_movie_area` VALUES (3, '韩国');
@@ -573,15 +677,20 @@ INSERT INTO `sys_movie_area` VALUES (18, '其他');
 -- Table structure for sys_movie_category
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_movie_category`;
+-- 电影分类字典。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_movie_category`  (
+  -- 主键电影类别id。类型为 大整数。新增时由数据库分配编号。
   `movie_category_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键电影类别id',
+  -- 电影类别名称。类型为 限长文本。
   `movie_category_name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '电影类别名称',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`movie_category_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 25 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_movie_category
 -- ----------------------------
+-- 向 sys_movie_category 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_movie_category` VALUES (1, '爱情');
 INSERT INTO `sys_movie_category` VALUES (2, '喜剧');
 INSERT INTO `sys_movie_category` VALUES (3, '动画');
@@ -612,18 +721,26 @@ INSERT INTO `sys_movie_category` VALUES (25, '其他');
 -- Table structure for sys_movie_comment
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_movie_comment`;
+-- 电影评论，关联电影和发表用户。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_movie_comment`  (
+  -- 电影id。类型为 大整数。写入时必须有值。业务关联 sys_movie；是否数据库外键以约束定义为准。
   `movie_id` bigint UNSIGNED NOT NULL COMMENT '电影id',
+  -- 用户id。类型为 大整数。写入时必须有值。业务关联 sys_user；是否数据库外键以约束定义为准。
   `user_id` bigint UNSIGNED NOT NULL COMMENT '用户id',
+  -- 评论时间。类型为 日期及时间。写入时必须有值。
   `comment_time` datetime NOT NULL COMMENT '评论时间',
+  -- 评论内容。类型为 限长文本。写入时必须有值。
   `content` varchar(10000) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '评论内容',
+  -- 评分。类型为 定点小数。写入时必须有值。
   `score` decimal(10, 0) NOT NULL COMMENT '评分',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`movie_id`, `user_id`, `comment_time`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_movie_comment
 -- ----------------------------
+-- 向 sys_movie_comment 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_movie_comment` VALUES (1, 1, '2020-12-22 11:12:07', '很想看。因为我也是一名癌症病人。我是1996年出生的女孩，在2020年2月份检查出了肠癌晚期并且已经卵巢转移，真的不敢相信，做了近9小时的手术，切除了女生所有最重要的东西，化疗了无数次，现在每天都得吃靶向药，好绝望，谈了五年的男朋友也因为我得了癌症和我分手，好几次想过自杀，一无所有，不会结婚，不会有小宝宝，这不能吃那不能吃，天天这不舒服那不舒服，我真的快坚持不下去了', 4);
 INSERT INTO `sys_movie_comment` VALUES (1, 1, '2020-12-22 11:13:03', '很不错', 8);
 INSERT INTO `sys_movie_comment` VALUES (1, 1, '2020-12-22 11:13:08', '太好看了', 9);
@@ -690,17 +807,24 @@ WHERE `comment_time` < '2022-01-01';
 -- Table structure for sys_movie_runtime
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_movie_runtime`;
+-- 放映时段字典。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_movie_runtime`  (
+  -- 播放时段id。类型为 大整数。新增时由数据库分配编号。
   `movie_runtime_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '播放时段id',
+  -- 播放时段名。类型为 限长文本。写入时必须有值。
   `movie_runtime_name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '播放时段名',
+  -- 开始时间。类型为 限长文本。写入时必须有值。
   `begin_time` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '开始时间',
+  -- 结束时间。类型为 限长文本。写入时必须有值。
   `end_time` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '结束时间',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`movie_runtime_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 25 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_movie_runtime
 -- ----------------------------
+-- 向 sys_movie_runtime 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_movie_runtime` VALUES (1, '10点场', '10:00', '12:05');
 INSERT INTO `sys_movie_runtime` VALUES (2, '10点半场', '10:30', '12:35');
 INSERT INTO `sys_movie_runtime` VALUES (3, '11点场', '11:00', '13:05');
@@ -731,15 +855,20 @@ INSERT INTO `sys_movie_runtime` VALUES (25, '晚上10点场', '22:00', '00:05+1'
 -- Table structure for sys_movie_to_category
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_movie_to_category`;
+-- 电影与分类的关联，一部电影可对应多个分类。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_movie_to_category`  (
+  -- 电影id。类型为 大整数。写入时必须有值。业务关联 sys_movie；是否数据库外键以约束定义为准。
   `movie_id` bigint UNSIGNED NOT NULL COMMENT '电影id',
+  -- 电影类别id。类型为 大整数。写入时必须有值。业务关联 sys_movie_category；是否数据库外键以约束定义为准。
   `movie_category_id` bigint UNSIGNED NOT NULL COMMENT '电影类别id',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`movie_id`, `movie_category_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_movie_to_category
 -- ----------------------------
+-- 向 sys_movie_to_category 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_movie_to_category` VALUES (1, 1);
 INSERT INTO `sys_movie_to_category` VALUES (1, 2);
 INSERT INTO `sys_movie_to_category` VALUES (1, 4);
@@ -821,18 +950,26 @@ INSERT INTO `sys_movie_to_category` VALUES (28, 10);
 -- Table structure for sys_resource
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_resource`;
+-- 菜单或权限资源，parent_id 可形成父子树。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_resource`  (
+  -- 资源id。类型为 大整数。新增时由数据库分配编号。
   `resource_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '资源id',
+  -- 菜单名称。类型为 限长文本。写入时必须有值。
   `resource_name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '菜单名称',
+  -- 菜单路径，用于保存页面地址。类型为 限长文本。写入时必须有值。
   `path` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '' COMMENT '菜单路径，用于保存页面地址',
+  -- 资源权限等级,1表示该资源为最高级权限。类型为 整数。写入时必须有值。
   `level` int UNSIGNED NOT NULL DEFAULT 1 COMMENT '资源权限等级,1表示该资源为最高级权限',
+  -- 当前菜单父菜单id。类型为 大整数。写入时必须有值。
   `parent_id` bigint UNSIGNED NOT NULL DEFAULT 0 COMMENT '当前菜单父菜单id',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`resource_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 722 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_resource
 -- ----------------------------
+-- 向 sys_resource 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_resource` VALUES (1, '影院管理', '', 1, 0);
 INSERT INTO `sys_resource` VALUES (2, '电影管理', '', 1, 0);
 INSERT INTO `sys_resource` VALUES (3, '影厅管理', '', 1, 0);
@@ -902,16 +1039,22 @@ INSERT INTO `sys_resource` VALUES (722, '修改资源信息权限', '', 3, 72);
 -- Table structure for sys_role
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_role`;
+-- 用户角色。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_role`  (
+  -- 角色ID。类型为 大整数。新增时由数据库分配编号。
   `role_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '角色ID',
+  -- 角色名称。类型为 限长文本。写入时必须有值。
   `role_name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '角色名称',
+  -- 角色描述。类型为 限长文本。写入时必须有值。
   `role_desc` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '角色描述',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`role_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_role
 -- ----------------------------
+-- 向 sys_role 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_role` VALUES (1, '系统管理员', '管理整个影院在线售票系统');
 INSERT INTO `sys_role` VALUES (2, '影院管理员', '管理其所属的影院的相关信息');
 INSERT INTO `sys_role` VALUES (3, '用户', '用户，仅能使用前台浏览相关信息、下单、修改个人信息等功能');
@@ -920,15 +1063,20 @@ INSERT INTO `sys_role` VALUES (3, '用户', '用户，仅能使用前台浏览�
 -- Table structure for sys_role_resource
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_role_resource`;
+-- 角色与资源的对应关系。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_role_resource`  (
+  -- 角色id。类型为 大整数。写入时必须有值。业务关联 sys_role；是否数据库外键以约束定义为准。
   `role_id` bigint UNSIGNED NOT NULL COMMENT '角色id',
+  -- 资源id，只以3级权限作为权限判断的依据。类型为 大整数。写入时必须有值。业务关联 sys_resource；是否数据库外键以约束定义为准。
   `resource_id` bigint UNSIGNED NOT NULL COMMENT '资源id，只以3级权限作为权限判断的依据',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`role_id`, `resource_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_role_resource
 -- ----------------------------
+-- 向 sys_role_resource 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_role_resource` VALUES (1, 111);
 INSERT INTO `sys_role_resource` VALUES (1, 112);
 INSERT INTO `sys_role_resource` VALUES (1, 121);
@@ -985,25 +1133,40 @@ INSERT INTO `sys_role_resource` VALUES (2, 621);
 -- Table structure for sys_session
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_session`;
+-- 排片场次，将电影、影厅和放映时间关联起来。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_session`  (
+  -- 主键场次id。类型为 大整数。新增时由数据库分配编号。
   `session_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键场次id',
+  -- 影院id。类型为 大整数。写入时必须有值。业务关联 sys_cinema；是否数据库外键以约束定义为准。
   `cinema_id` bigint UNSIGNED NOT NULL COMMENT '影院id',
+  -- 影厅id。类型为 大整数。写入时必须有值。业务关联 sys_hall（代码也使用 cinema_id 区分影院）；是否数据库外键以约束定义为准。
   `hall_id` bigint UNSIGNED NOT NULL COMMENT '影厅id',
+  -- 该场次语言版本。类型为 限长文本。写入时必须有值。
   `language_version` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '该场次语言版本',
+  -- 电影id。类型为 大整数。写入时必须有值。业务关联 sys_movie；是否数据库外键以约束定义为准。
   `movie_id` bigint UNSIGNED NOT NULL COMMENT '电影id',
+  -- 放映时段id。类型为 大整数。写入时必须有值。业务关联 sys_movie_runtime；是否数据库外键以约束定义为准。
   `movie_runtime_id` bigint UNSIGNED NOT NULL COMMENT '放映时段id',
+  -- 场次日期。类型为 仅日期。写入时必须有值。
   `session_date` date NOT NULL COMMENT '场次日期',
+  -- 场次状态，1表示上映中，0表示已下架。类型为 小整数。写入时必须有值。
   `session_state` tinyint UNSIGNED NOT NULL COMMENT '场次状态，1表示上映中，0表示已下架',
+  -- 票价。类型为 定点小数。写入时必须有值。
   `session_price` decimal(10, 2) NOT NULL COMMENT '票价',
+  -- 影厅提示(如是否需要戴口罩，有什么福利，显示在选座购票位置的影厅后边，格式类似：6号Barco厅-（戴口罩勿饮食）凭票领券免费停车3小时)。类型为 限长文本。
   `session_tips` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '影厅提示(如是否需要戴口罩，有什么福利，显示在选座购票位置的影厅后边，格式类似：6号Barco厅-（戴口罩勿饮食）凭票领券免费停车3小时)',
+  -- 场次对应座位信息，采用{key: [], key: []}存储每一个座位的状态，其中key表示排，数组(下标+1)表示几号座，存储的值为0表示可选，1表示空(无座位)，值为2表示已选择，值为3表示已售出，。类型为 JSON 结构。写入时必须有值。
   `session_seats` json NOT NULL COMMENT '场次对应座位信息，采用{key: [], key: []}存储每一个座位的状态，其中key表示排，数组(下标+1)表示几号座，存储的值为0表示可选，1表示空(无座位)，值为2表示已选择，值为3表示已售出，',
+  -- 该场次售出的座位的个数，用于判断电影票是否售罄。类型为 smallint。
   `seat_nums` smallint UNSIGNED NULL DEFAULT 0 COMMENT '该场次售出的座位的个数，用于判断电影票是否售罄',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`session_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 29 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_session
 -- ----------------------------
+-- 向 sys_session 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_session` VALUES (16, 1, 1, '国语2D', 1, 5, '2023-10-26', 1, 36.00, '(观影期间佩戴口罩禁止饮食)', '{\"1\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"2\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"3\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"4\": [0, 0, 0, 0, 0, 0, 3, 0, 0, 3], \"5\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"6\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 3], \"7\": [0, 0, 0, 0, 0, 0, 0, 3, 0, 0], \"8\": [0, 0, 0, 0, 1, 1, 0, 0, 0, 0], \"9\": [0, 0, 0, 0, 1, 1, 0, 0, 0, 0], \"10\": [0, 0, 0, 0, 1, 1, 0, 0, 0, 0]}', NULL);
 INSERT INTO `sys_session` VALUES (17, 1, 4, '国语2D', 1, 1, '2020-12-25', 1, 36.00, '(观影期间佩戴口罩禁止饮食)', '{\"1\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"2\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"3\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"4\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"5\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"6\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"7\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"8\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"9\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], \"10\": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]}', 0);
 INSERT INTO `sys_session` VALUES (18, 1, 7, '国语3D', 1, 7, '2020-12-25', 1, 60.00, '(观影期间佩戴口罩禁止饮食)', '{\"1\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"2\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"3\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"4\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"5\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"6\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"7\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"8\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"9\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"10\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"11\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"12\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"13\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"14\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"15\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}', 0);
@@ -1067,23 +1230,36 @@ WHERE NOT EXISTS (
 -- Table structure for sys_user
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_user`;
+-- 账号资料。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_user`  (
+  -- 用户ID。类型为 大整数。新增时由数据库分配编号。
   `user_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '用户ID',
+  -- 用户名称(用于登录，添加时验证唯一性)。类型为 限长文本。写入时必须有值。
   `user_name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '用户名称(用于登录，添加时验证唯一性)',
+  -- 用户登录时所用的密码(密文存储)。类型为 限长文本。写入时必须有值。
   `password` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '用户登录时所用的密码(密文存储)',
+  -- 盐。类型为 限长文本。
   `salt` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '盐',
+  -- 用户邮箱，记录个人信息和发送通知。类型为 限长文本。
   `email` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '用户邮箱，记录个人信息和发送通知',
+  -- 用户电话号码，用于注册和发送通知。类型为 限长文本。
   `phone_number` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '用户电话号码，用于注册和发送通知',
+  -- 用户性别，1为男性0为女性。类型为 小整数。写入时必须有值。
   `sex` tinyint UNSIGNED NOT NULL COMMENT '用户性别，1为男性0为女性',
+  -- 用户头像。类型为 限长文本。
   `user_picture` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '用户头像',
+  -- 用户对应的角色id。类型为 大整数。写入时必须有值。业务关联 sys_role；是否数据库外键以约束定义为准。
   `role_id` bigint UNSIGNED NOT NULL DEFAULT 3 COMMENT '用户对应的角色id',
+  -- 存储用户的基本信息，如生日、生活状态(生活状态用字符串表示)、兴趣(兴趣用id数组表示)、个性签名。类型为 JSON 结构。
   `information` json NULL COMMENT '存储用户的基本信息，如生日、生活状态(生活状态用字符串表示)、兴趣(兴趣用id数组表示)、个性签名',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`user_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_user
 -- ----------------------------
+-- 向 sys_user 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_user` VALUES (1, 'admin', '2f6b5c3044b271f5c07545aa862cf35c', '0v#C4w&i', '640661510@qq.com', '18834271306', 1, '[\"/images/user/2020/12/15/daec8941dad549bc95cf1b26fd796ff1.jpg\"]', 1, '{\"job\": [1, 11], \"hobbies\": [1, 6, 7, 8, 9, 10], \"birthday\": \"2020-10-11\", \"autograph\": \"爱拼才会赢\", \"condition\": \"2\"}');
 INSERT INTO `sys_user` VALUES (2, '李四', '51a97989bc84e6d30c323d5b7f2d6994', 'wUA)g4Nk', '123456@qq.com', '13512345678', 1, '[\"/images/user/2020/12/15/82760d557d8c4620b453a7d7c2cd6340.jpg\"]', 2, '{\"job\": [1, 11], \"hobbies\": [1, 6, 7, 8, 9, 10], \"birthday\": \"2020-10-11\", \"autograph\": \"爱拼才会赢\", \"condition\": \"2\"}');
 INSERT INTO `sys_user` VALUES (3, '张三', '562779e437586caeb6b0ccda5dd1b881', 'JkVgQzC@', '456@qq.com', '13512345678', 0, '[\"/images/user/2020/12/15/5765ed23e48a4626b4c8dc2c5d8ff91a.jpg\"]', 2, '{\"job\": [1, 11], \"hobbies\": [1, 6, 7, 8, 9, 10], \"birthday\": \"2020-10-11\", \"autograph\": \"爱拼才会赢\", \"condition\": \"2\"}');
@@ -1106,15 +1282,20 @@ INSERT INTO `sys_user` VALUES (22, '用户名', '0d6d63480b1ffd8269b746e7bb959ae
 -- Table structure for sys_user_hobby
 -- ----------------------------
 DROP TABLE IF EXISTS `sys_user_hobby`;
+-- 兴趣字典。下方逐列声明类型、可空性、默认值及索引。
 CREATE TABLE `sys_user_hobby`  (
+  -- 个人爱好id。类型为 大整数。新增时由数据库分配编号。
   `user_hobby_id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '个人爱好id',
+  -- 爱好名称。类型为 限长文本。写入时必须有值。
   `user_hobby_name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '爱好名称',
+  -- 主键唯一标识行；括号中列有多项时，唯一性按整组判断。
   PRIMARY KEY (`user_hobby_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_user_hobby
 -- ----------------------------
+-- 向 sys_user_hobby 写入初始记录；VALUES 中每组括号是一行，值与列顺序对应。
 INSERT INTO `sys_user_hobby` VALUES (1, '美食');
 INSERT INTO `sys_user_hobby` VALUES (2, '动漫');
 INSERT INTO `sys_user_hobby` VALUES (3, '摄影');

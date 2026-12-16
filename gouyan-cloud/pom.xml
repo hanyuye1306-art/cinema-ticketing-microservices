@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- 后端 Maven 父工程，同时通过 modules 聚合所有子模块。本 POM 统一管理依赖版本和 Java 编译规则。 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<!-- modelVersion 是 Maven 项目模型格式的版本。 -->
 	<modelVersion>4.0.0</modelVersion>
 
 	<groupId>com.gouyan</groupId>
@@ -12,6 +14,7 @@
 	<description>狗眼电影在线售票系统</description>
 
 	<!--加入子模块-->
+	<!-- 在父目录一次执行 Maven 时，Reactor 会收集这些子模块，并按实际依赖关系安排构建顺序。 -->
 	<modules>
 		<module>gouyan-admin</module>
 		<module>gouyan-common</module>
@@ -27,6 +30,7 @@
 		<module>gouyan-movie</module>
 	</modules>
 
+	<!-- 属性集中保存编译参数和组件版本。下文用 ${属性名} 引用相应值。 -->
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -50,6 +54,7 @@
 	<dependencyManagement>
 		<dependencies>
 			<!-- shiro -->
+			<!-- 把 Shiro 的认证、授权和请求过滤集成到 Spring Boot。 -->
 			<dependency>
 				<groupId>org.apache.shiro</groupId>
 				<artifactId>shiro-spring-boot-starter</artifactId>
@@ -57,6 +62,7 @@
 			</dependency>
 
 			<!-- mybatis -->
+			<!-- 将 MyBatis 接入 Spring，注册 Mapper 代理并加载 XML，让 Java 接口方法执行对应 SQL。 -->
 			<dependency>
 				<groupId>org.mybatis.spring.boot</groupId>
 				<artifactId>mybatis-spring-boot-starter</artifactId>
@@ -64,6 +70,7 @@
 			</dependency>
 
 			<!-- druid数据源 -->
+			<!-- 装配 Druid 连接池，在查询间复用到数据库的连接。 -->
 			<dependency>
 				<groupId>com.alibaba</groupId>
 				<artifactId>druid-spring-boot-starter</artifactId>
@@ -71,6 +78,7 @@
 			</dependency>
 
 			<!-- pagehelper分页插件 -->
+			<!-- 对 MyBatis 查询统一应用分页规则，供 Controller 发起分页查询时使用。 -->
 			<dependency>
 				<groupId>com.github.pagehelper</groupId>
 				<artifactId>pagehelper-spring-boot-starter</artifactId>
@@ -78,18 +86,21 @@
 			</dependency>
 
 			<!-- 原生Servlet -->
+			<!-- 提供 Servlet 请求与响应接口类型，运行时由应用使用的 Web 容器提供相应实现。 -->
 			<dependency>
 				<groupId>javax.servlet</groupId>
 				<artifactId>servlet-api</artifactId>
 				<version>${servlet.version}</version>
 			</dependency>
 
+			<!-- 提供文件和输入输出流工具，供共享文件处理代码复用。 -->
 			<dependency>
 				<groupId>commons-io</groupId>
 				<artifactId>commons-io</artifactId>
 				<version>${commons.io.version}</version>
 			</dependency>
 
+			<!-- 提供 JWT 的生成、解析和签名校验能力，供 JwtUtil 等令牌代码使用。 -->
 			<dependency>
 				<groupId>com.auth0</groupId>
 				<artifactId>java-jwt</artifactId>
@@ -97,12 +108,14 @@
 			</dependency>
 
 			<!-- anjiplus验证码 -->
+			<!-- 集成图形验证码组件，认证服务通过 CaptchaService 校验滑块等验证码的凭证。 -->
 			<dependency>
 				<groupId>com.github.anji-plus</groupId>
 				<artifactId>captcha-spring-boot-starter</artifactId>
 				<version>${captcha.version}</version>
 			</dependency>
 
+			<!-- 处理 JSON 对象和数组，业务代码也用它读写座位图等 JSON 文本。 -->
 			<dependency>
 				<groupId>com.alibaba</groupId>
 				<artifactId>fastjson</artifactId>
@@ -110,6 +123,7 @@
 			</dependency>
 
 			<!-- Lombok 版本需显式管理，避免使用 Spring Boot 2.3 默认的旧版本 -->
+			<!-- 编译阶段生成访问方法、构造器或日志字段，供实体与组件的 Lombok 注解使用。 -->
 			<dependency>
 				<groupId>org.projectlombok</groupId>
 				<artifactId>lombok</artifactId>
@@ -117,29 +131,28 @@
 			</dependency>
 
 			<!-- 子模块 -->
+			<!-- 为这项内部依赖登记统一版本。子模块声明使用它后，Maven 才会加入依赖图。 -->
 			<dependency>
 				<groupId>com.gouyan</groupId>
 				<artifactId>gouyan-framework</artifactId>
 				<version>${gouyan.version}</version>
 			</dependency>
 
+			<!-- 为这项内部依赖登记统一版本。子模块声明使用它后，Maven 才会加入依赖图。 -->
 			<dependency>
 				<groupId>com.gouyan</groupId>
 				<artifactId>gouyan-system</artifactId>
 				<version>${gouyan.version}</version>
 			</dependency>
 
+			<!-- 为这项内部依赖登记统一版本。子模块声明使用它后，Maven 才会加入依赖图。 -->
 			<dependency>
 				<groupId>com.gouyan</groupId>
 				<artifactId>gouyan-common</artifactId>
 				<version>${gouyan.version}</version>
 			</dependency>
 
-			<dependency>
-				<groupId>com.gouyan</groupId>
-				<artifactId>gouyan-admin</artifactId>
-				<version>${gouyan.version}</version>
-			</dependency>
+			<!-- 导入 Spring Cloud 组件的统一版本配置，管理 Eureka、Ribbon、Feign、Hystrix、Gateway 等组件。 -->
 			<dependency>
 				<groupId>org.springframework.cloud</groupId>
 				<artifactId>spring-cloud-dependencies</artifactId>
@@ -148,6 +161,7 @@
 				<scope>import</scope>
 			</dependency>
 
+			<!-- 导入 Spring Boot 的统一版本配置，统一管理 Spring Boot 相关依赖的版本 -->
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-dependencies</artifactId>
@@ -160,27 +174,30 @@
 
 	</dependencyManagement>
 
+	<!-- Maven 构建配置 -->
 	<build>
 		<plugins>
-			<!--本项目作为管理各个模块的父项目，不需要可执行，故将打包方式改为maven打包方式-->
+			<!-- 配置 Java 编译器，统一指定项目的 Java 编译版本和编码 -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>3.13.0</version>
+
 				<configuration>
+
+					<!-- 指定使用 Java 8 的语言和 API 进行编译 -->
 					<release>${java.version}</release>
+
+					<!-- 设置编译器警告选项 -->
 					<compilerArgs>
 						<arg>-Xlint:all,-processing</arg>
 					</compilerArgs>
+
+					<!-- 指定 Java 源代码的字符编码为 UTF-8 -->
 					<encoding>${project.build.sourceEncoding}</encoding>
+
 				</configuration>
 			</plugin>
-			<!-- Spring Boot Maven Plugin 2023-11-13-->
-<!--			<plugin>-->
-<!--				<groupId>org.springframework.boot</groupId>-->
-<!--				<artifactId>spring-boot-maven-plugin</artifactId>-->
-<!--				<version>3.1.5</version> &lt;!&ndash; 指定合适的版本号 &ndash;&gt;-->
-<!--			</plugin>-->
 		</plugins>
 	</build>
 

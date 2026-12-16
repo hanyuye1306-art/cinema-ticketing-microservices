@@ -2,8 +2,10 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 此文件绑定 Java 接口 com.gouyan.system.mapper.SysSessionMapper。接口方法名对应下方语句的 id。 -->
 <mapper namespace="com.gouyan.system.mapper.SysSessionMapper">
 
+    <!-- SysSessionResult 定义结果行如何装进 SysSession。id 标签标记对象标识，result 将列赋给属性。 -->
     <resultMap id="SysSessionResult" type="SysSession">
         <id property="sessionId" column="session_id"></id>
         <result property="cinemaId" column="cinema_id"></result>
@@ -17,12 +19,18 @@
         <result property="sessionSeats" column="session_seats"></result>
         <result property="sessionTips" column="session_tips"></result>
         <result property="seatNums" column="seat_nums"></result>
+        <!-- 填充单个关联对象属性 sysCinema。取当前行的 cinema_id 作为参数，另调 com.gouyan.system.mapper.SysCinemaMapper.findById 查询。 -->
         <association property="sysCinema" column="cinema_id" select="com.gouyan.system.mapper.SysCinemaMapper.findById"></association>
+        <!-- 填充单个关联对象属性 sysHall。取当前行的 {cinemaId=cinema_id, hallId=hall_id} 作为参数，另调 com.gouyan.system.mapper.SysHallMapper.findByCinemaIdAndHallId 查询。 -->
+        <!-- 影厅映射将两列一起传下去，影院编号校验影厅归属；这里调用同一个 MyBatis 会话下的 Mapper 映射。 -->
         <association property="sysHall" column="{cinemaId=cinema_id, hallId=hall_id}" select="com.gouyan.system.mapper.SysHallMapper.findByCinemaIdAndHallId"></association>
+        <!-- 填充单个关联对象属性 sysMovie。取当前行的 movie_id 作为参数，另调 com.gouyan.system.mapper.SharedMovieMapper.findById 查询。 -->
         <association property="sysMovie" column="movie_id" select="com.gouyan.system.mapper.SharedMovieMapper.findById"></association>
+        <!-- 填充单个关联对象属性 sysMovieRuntime。取当前行的 movie_runtime_id 作为参数，另调 com.gouyan.system.mapper.SysMovieRuntimeMapper.findById 查询。 -->
         <association property="sysMovieRuntime" column="movie_runtime_id" select="com.gouyan.system.mapper.SysMovieRuntimeMapper.findById"></association>
     </resultMap>
 
+    <!-- SysSessionMap 定义结果行如何装进 SysSession。id 标签标记对象标识，result 将列赋给属性。 -->
     <resultMap id="SysSessionMap" type="SysSession">
         <id property="sessionId" column="session_id"></id>
         <result property="cinemaId" column="cinema_id"></result>
@@ -36,7 +44,9 @@
         <result property="sessionSeats" column="session_seats"></result>
         <result property="sessionTips" column="session_tips"></result>
         <result property="seatNums" column="seat_nums"></result>
+        <!-- 填充单个关联对象属性 sysMovieRuntime。取当前行的 movie_runtime_id 作为参数，另调 com.gouyan.system.mapper.SysMovieRuntimeMapper.findById 查询。 -->
         <association property="sysMovieRuntime" column="movie_runtime_id" select="com.gouyan.system.mapper.SysMovieRuntimeMapper.findById"></association>
+        <!-- 填充单个关联对象属性 sysHall。使用当前结果集中对应的列；嵌套 id 帮助把连接查询产生的重复行合并。 -->
         <association property="sysHall">
             <result property="cinemaId" column="cinema_id"></result>
             <result property="hallId" column="hall_id"></result>
@@ -51,35 +61,46 @@
         </association>
     </resultMap>
 
+    <!-- 查询入口 findByVo。按 SysSessionResult 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findByVo" parameterType="SysSessionVo" resultMap="SysSessionResult">
         select * from sys_session se
         left join sys_cinema ci on se.cinema_id = ci.cinema_id
         left join sys_hall ha on se.cinema_id = ha.cinema_id and se.hall_id = ha.hall_id
         left join sys_movie mo on se.movie_id = mo.movie_id
         left join sys_movie_runtime mr on se.movie_runtime_id = mr.movie_runtime_id
+        <!-- 有条件时才添加 WHERE 并清理开头多余的 AND 或 OR。 -->
         <where>
+            <!-- 只有表达式 cinemaId != null and cinemaId != 0 成立时才把此段 SQL 拼入语句。 -->
             <if test="cinemaId != null and cinemaId != 0">and se.cinema_id = #{cinemaId} </if>
+            <!-- 只有表达式 hallId != null and hallId != 0 成立时才把此段 SQL 拼入语句。 -->
             <if test="hallId != null and hallId != 0">and se.hall_id = #{hallId} </if>
+            <!-- 只有表达式 movieId != null and movieId != 0 成立时才把此段 SQL 拼入语句。 -->
             <if test="movieId != null and movieId != 0">and se.movie_id = #{movieId} </if>
+            <!-- 只有表达式 movieRuntimeId != null and movieRuntimeId != 0 成立时才把此段 SQL 拼入语句。 -->
             <if test="movieRuntimeId != null and movieRuntimeId != 0">and se.movie_runtime_id = #{movieRuntimeId} </if>
+            <!-- 只有表达式 sessionDate != null 成立时才把此段 SQL 拼入语句。 -->
             <if test="sessionDate != null">and se.session_date = #{sessionDate} </if>
         </where>
     </select>
 
+    <!-- 查询入口 findById。按 SysSessionResult 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findById" parameterType="long" resultMap="SysSessionResult">
         select * from sys_session where session_id = #{id}
     </select>
 
+    <!-- 查询入口 findOne。按 SysSession 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findOne" parameterType="long" resultType="SysSession">
         select * from sys_session where session_id = #{id}
     </select>
 
     <!-- BillPaymentServiceImpl.updateBill。
          按场次主键锁定记录，串行核对同一场次的座位占用状态。 -->
+    <!-- 支付流程借此锁住场次行；锁的有效期由调用方的 Spring 事务控制。 -->
     <select id="findOneForUpdate" parameterType="long" resultType="SysSession">
         select * from sys_session where session_id = #{id} for update
     </select>
 
+    <!-- 插入入口 add。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <insert id="add" parameterType="SysSession">
         <!-- 将添加后的主键id传回原对象 -->
         <selectKey keyProperty="sessionId" keyColumn="session_id" resultType="long" order="AFTER">
@@ -87,34 +108,47 @@
         </selectKey>
         insert into sys_session(
             cinema_id, hall_id, language_version, movie_id, movie_runtime_id, session_date, session_state, session_price,
+            <!-- 只有表达式 sessionTips != null and sessionTips != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="sessionTips != null and sessionTips != ''">session_tips, </if>
             session_seats, seat_nums
         ) values(
             #{cinemaId}, #{hallId}, #{languageVersion}, #{movieId}, #{movieRuntimeId}, #{sessionDate}, #{sessionState}, #{sessionPrice},
+            <!-- 只有表达式 sessionTips != null and sessionTips != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="sessionTips != null and sessionTips != ''">#{sessionTips}, </if>
             #{sessionSeats}, #{seatNums}
         )
     </insert>
 
+    <!-- 更新入口 update。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <update id="update" parameterType="SysSession">
         update sys_session
         set
+        <!-- 只有表达式 hallId != null and hallId != 0 成立时才把此段 SQL 拼入语句。 -->
         <if test="hallId != null and hallId != 0">hall_id = #{hallId},</if>
+        <!-- 只有表达式 languageVersion != null and languageVersion != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test="languageVersion != null and languageVersion != ''">language_version = #{languageVersion},</if>
+        <!-- 只有表达式 movieId != null and movieId != 0 成立时才把此段 SQL 拼入语句。 -->
         <if test="movieId != null and movieId != 0">movie_id = #{movieId},</if>
+        <!-- 只有表达式 movieRuntimeId != null and movieRuntimeId != 0 成立时才把此段 SQL 拼入语句。 -->
         <if test="movieRuntimeId != null and movieRuntimeId != 0">movie_runtime_id = #{movieRuntimeId},</if>
+        <!-- 只有表达式 sessionDate != null 成立时才把此段 SQL 拼入语句。 -->
         <if test="sessionDate != null">session_date = #{sessionDate},</if>
+        <!-- 只有表达式 sessionState != null 成立时才把此段 SQL 拼入语句。 -->
         <if test="sessionState != null">session_state = #{sessionState},</if>
+        <!-- 只有表达式 sessionPrice != null and sessionPrice >= 0 成立时才把此段 SQL 拼入语句。 -->
         <if test="sessionPrice != null and sessionPrice >= 0">session_price = #{sessionPrice},</if>
+        <!-- 只有表达式 sessionTips != null and sessionTips != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test="sessionTips != null and sessionTips != ''">session_tips = #{sessionTips},</if>
         session_seats = #{sessionSeats}, seat_nums = #{seatNums}
         where session_id = #{sessionId}
     </update>
 
+    <!-- 删除入口 delete。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <delete id="delete" parameterType="long">
         delete from sys_session where session_id = #{sessionId}
     </delete>
 
+    <!-- 查询入口 findByCinemaAndMovie。按 SysSessionMap 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findByCinemaAndMovie" resultMap="SysSessionMap">
         select ss.*, sh.* from sys_movie sm
         join sys_session ss on sm.movie_id = ss.movie_id

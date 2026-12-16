@@ -1,3 +1,8 @@
+/*
+ * 所在模块：gouyan-common。 包：com.gouyan.common.utils。
+ * 文件职责：工具类，集中提供调用方可复用的操作。
+ * 阅读位置：通过下方类型声明、方法签名和注解查看它与调用方或框架的关系。
+ */
 package com.gouyan.common.utils;
 
 import com.auth0.jwt.JWT;
@@ -12,8 +17,11 @@ import java.util.Date;
 /**
  * 签名与校验token工具类
  */
+// Lombok 生成 log 日志字段；移除后对该字段的引用需要自行声明日志对象。
 @Slf4j
+// public 允许其他类访问。
 public class JwtUtil {
+    // JWT_SECRET 保存JWT_SECRET，String 文本，保留字符形式。在 verify、sign 中使用。private 将访问限制在所属类内，static 表示由类持有或调用，final 限制再次赋值。
     private static final String JWT_SECRET = System.getenv().getOrDefault(
             "JWT_SECRET", "gouyan-course-demo-change-me");
     /**
@@ -38,6 +46,7 @@ public class JwtUtil {
             //效验TOKEN
             verifier.verify(token);
             return true;
+        // 捕获 try 中抛出的 Exception，进入下方的异常处理分支。
         } catch (Exception exception) {
             log.error("JwtUtil登录验证失败!");
             return false;
@@ -53,6 +62,7 @@ public class JwtUtil {
         try {
             DecodedJWT jwt = JWT.decode(token);
             return jwt.getClaim("username").asString();
+        // 捕获 try 中抛出的 JWTDecodeException，进入下方的异常处理分支。
         } catch (JWTDecodeException e) {
             return null;
         }

@@ -1,6 +1,9 @@
+# gouyan-auth 配置。缩进及原有属性值决定框架绑定结果，下方说明标出关键用途。
 # 配置数据源
 spring:
+  # 数据库连接配置，包括驱动、地址和连接池参数。
   datasource:
+    # 数据库驱动实现类，负责将 JDBC 调用转换成数据库协议。
     driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.alibaba.druid.pool.DruidDataSource
     # druid Profile 的连接池参数。MyBatis 查询执行前会从数据源获取连接。
@@ -29,6 +32,7 @@ spring:
       # 空闲连接按 testWhileIdle 策略做存活校验，借出和归还时的逐次校验由下两项控制。
       # 此探测使用常量查询。业务访问仍需核对实际 schema、表和权限。
       validationQuery: SELECT 1 FROM DUAL
+      # 控制空闲连接在符合检测条件时是否执行有效性检查。
       testWhileIdle: true
       testOnBorrow: false
       testOnReturn: false

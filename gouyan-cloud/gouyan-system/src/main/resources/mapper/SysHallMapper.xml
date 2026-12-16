@@ -2,34 +2,47 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 此文件绑定 Java 接口 com.gouyan.system.mapper.SysHallMapper。接口方法名对应下方语句的 id。 -->
 <mapper namespace="com.gouyan.system.mapper.SysHallMapper">
 
+    <!-- sysHallMap 定义结果行如何装进 SysHall。id 标签标记对象标识，result 将列赋给属性。 -->
     <resultMap id="sysHallMap" type="SysHall">
         <result property="cinemaId" column="cinema_id"></result>
         <result property="hallId" column="hall_id"></result>
         <result property="hallCategoryId" column="hall_category_id"></result>
+        <!-- 填充单个关联对象属性 sysCinema。取当前行的 cinema_id 作为参数，另调 com.gouyan.system.mapper.SysCinemaMapper.findById 查询。 -->
         <association property="sysCinema" column="cinema_id" select="com.gouyan.system.mapper.SysCinemaMapper.findById"></association>
+        <!-- 填充单个关联对象属性 sysHallCategory。取当前行的 hall_category_id 作为参数，另调 com.gouyan.system.mapper.SysHallCategoryMapper.findById 查询。 -->
         <association property="sysHallCategory" column="hall_category_id" select="com.gouyan.system.mapper.SysHallCategoryMapper.findById"></association>
     </resultMap>
 
+    <!-- 查询入口 findAll。按 sysHallMap 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findAll" resultMap="sysHallMap" parameterType="SysHall">
         select * from sys_hall
+        <!-- 有条件时才添加 WHERE 并清理开头多余的 AND 或 OR。 -->
         <where>
+            <!-- 只有表达式 cinemaId != null and cinemaId != 0 成立时才把此段 SQL 拼入语句。 -->
             <if test="cinemaId != null and cinemaId != 0"> and cinema_id = #{cinemaId} </if>
+            <!-- 只有表达式 hallName != null and hallName != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="hallName != null and hallName != ''"> and hall_name like concat ('%', #{hallName}, '%') </if>
+            <!-- 只有表达式 hallCategoryId != null and hallCategoryId != 0 成立时才把此段 SQL 拼入语句。 -->
             <if test="hallCategoryId != null and hallCategoryId != 0"> and hall_category_id = #{hallCategoryId} </if>
+            <!-- 只有表达式 hallState != null 成立时才把此段 SQL 拼入语句。 -->
             <if test="hallState != null"> and hall_state = #{hallState} </if>
         </where>
     </select>
 
+    <!-- 查询入口 findByCinemaIdAndHallId。按 sysHallMap 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findByCinemaIdAndHallId" parameterType="SysHall" resultMap="sysHallMap">
         select * from sys_hall where cinema_id = #{cinemaId} and hall_id = #{hallId}
     </select>
 
+    <!-- 插入入口 add。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <insert id="add" parameterType="SysHall">
         insert into sys_hall values (#{cinemaId}, #{hallId}, #{hallName}, #{hallCategoryId}, #{rowStart}, #{rowNums}, #{seatNumsRow}, #{seatNums}, #{seatState}, #{hallState})
     </insert>
 
+    <!-- 更新入口 update。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <update id="update" parameterType="SysHall">
         update sys_hall set
         hall_name = #{hallName},
@@ -43,6 +56,7 @@
         where cinema_id = #{cinemaId} and hall_id = #{hallId}
     </update>
 
+    <!-- 删除入口 delete。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <delete id="delete" parameterType="SysHall">
         delete from sys_hall where cinema_id = #{cinemaId} and hall_id  = #{hallId}
     </delete>

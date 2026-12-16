@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
+# 服务生命周期统一入口。读取 services.tsv，按依赖、端口和健康状态调度各实例。
+# 失败命令、未定义变量和失败管道按严格模式处理；脚本内用条件分支显式处理可预期的失败。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
 runtime=$root/.runtime
+# 第一个位置参数为操作；shift 移走操作名，留下服务名和启动选项。
 action=$1
 shift
+# 在 Git Bash 等 Windows 兼容环境，把 Bash 选项翻译成 PowerShell 参数并切换到对应入口。
 case $(uname -s) in
   MINGW*|MSYS*|CYGWIN*)
     args=()
@@ -25,6 +29,7 @@ case $(uname -s) in
     ;;
 esac
 
+# 默认最多同时启动四个实例。--backend-only 过滤前端，--skip-build 复用已有包，--build 强制构建，--hystrix-demo 启用演示模式。
 parallel=4
 backend=false
 skip=false
@@ -58,6 +63,7 @@ fi
 [[ $parallel =~ ^[1-9][0-9]*$ ]] || exit 2
 selected=$targets
 manifest=$(tr -d '\r' < scripts/services.tsv)
+# 从 services.tsv 读取实例对应的模块、端口、依赖、应用名和启动参数，后续函数共用这些值。
 lookup() {
   local row
   row=$(awk -F'|' -v name="$1" '$1 == name { print; found = 1 } END { if (!found) exit 1 }' <<< "$manifest") ||
@@ -74,6 +80,7 @@ lookup() {
 database_service() {
   case $name in actor|auth|cinema|hall|movie-a|movie-b|admin|bill) return 0;; *) return 1;; esac
 }
+# 整理选定数据库的连接地址及环境变量，测试模式使用单独提供的 JDBC 地址。
 configure_database() {
   export MYSQL_PASSWORD=${MYSQL_PASSWORD:-}
   db_url='jdbc:mysql://127.0.0.1:3306/movie?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8'
@@ -105,6 +112,7 @@ if [[ $targets == ' ' ]]; then
     selected="$selected$target "
   done <<< "$manifest"
 fi
+# 递归加入所选实例的前置依赖，直到服务清单覆盖启动顺序所需的节点。
 include_dependencies() {
   local dependency prior
   lookup "$1"
@@ -117,6 +125,7 @@ include_dependencies() {
 }
 
 process_start() { LC_ALL=C ps -p "$1" -o lstart= 2>/dev/null | awk '{$1=$1; print}'; }
+# 把记录中的 PID 和启动时间与当前进程核对，防止 PID 被其他程序复用。
 owned() {
   [[ -s $runtime/$name.run ]] || return 1
   { read -r pid; read -r born; read -r recorded_mode; } < "$runtime/$name.run"
@@ -127,6 +136,7 @@ listeners() { lsof -nP -iTCP -sTCP:LISTEN -FpPn 2>/dev/null || true; }
 port_owners() {
   awk -v port="$port" '/^p/{pid=substr($0,2)} $0 ~ ":" port "$" {print pid}' <<< "$1"
 }
+# 检查当前服务是否已返回健康响应，作为后续依赖启动的条件之一。
 healthy() {
   if front; then
     curl -fsS --max-time 3 -o /dev/null "http://127.0.0.1:$port/"
@@ -135,6 +145,7 @@ healthy() {
       awk '/^[[:space:]]*\{"status"[[:space:]]*:[[:space:]]*"UP"/ {up=1} END {exit !up}'
   fi
 }
+# 访问 Eureka 注册表确认应该注册的实例已出现。
 registered() {
   [[ -z $app ]] && return 0
   local peer
@@ -144,6 +155,7 @@ registered() {
   done
 }
 
+# 检测 JAR 和构建时间戳。只有 Maven 成功后才提交新的缓存标记。
 build_backend() {
   local stamp=$runtime/build.stamp target missing=false inputs
   for target in $selected; do
@@ -165,6 +177,7 @@ build_backend() {
   mv "$stamp.pending" "$stamp"
 }
 
+# 先挑出没有其他待停实例依赖的一批服务，给受管理的进程组发送 TERM；超时后再强制停止。
 stop_services() {
   local remaining=$1 target other deps batch snapshot deadline rc=0
   while [[ $remaining != ' ' ]]; do
@@ -213,6 +226,7 @@ stop_services() {
   return "$rc"
 }
 
+# 前端由 Node 执行 Vue CLI，后端由 Java 运行 JAR。记录 PID、启动时间与命令，并把输出写到 .runtime 日志。
 launch() {
   local command=() directory born
   if front; then
@@ -252,11 +266,13 @@ launch() {
   created="$created$name "
 }
 
+# 同时验证进程属于本脚本、端口由它监听、健康检查通过，并满足注册条件。
 probe() {
   lookup "$1"
   owned && [[ $(port_owners "$2" | sort -u) == "$pid" ]] && healthy && registered
 }
 
+# 先补齐依赖并准备构建产物，再在 pending、running、ready 间推进实例。前置项就绪才启动依赖方，受并发数和超时约束。
 start_services() {
   local target pending running=' ' ready=' ' count snapshot deps dependency usable start now probes
   for target in $selected; do include_dependencies "$target"; done
@@ -317,6 +333,7 @@ start_services() {
   done
 }
 
+# 根据入口脚本给出的操作分发到状态、日志、构建或生命周期管理流程。
 case $action in
   status)
     snapshot=$(listeners)
@@ -342,6 +359,7 @@ case $action in
     trap 'rc=$?; if ((rc)) && [[ $created != " " ]]; then stop_services "$created" || true; fi; rmdir "$lock"; exit "$rc"' EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
+    # 根据入口脚本给出的操作分发到状态、日志、构建或生命周期管理流程。
     case $action in
       build) force=true; build_backend;;
       stop-all) stop_services "$selected";;

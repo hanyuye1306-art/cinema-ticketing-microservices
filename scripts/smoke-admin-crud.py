@@ -1,3 +1,4 @@
+# 回归检查管理端的增删改查；从测试参数接收服务地址与登录配置。
 """Opt-in Gateway CRUD regression. Only creates, edits and deletes its own labelled fixtures."""
 import argparse
 import base64

@@ -1,3 +1,4 @@
+# 服务生命周期统一入口。读取 services.tsv，按依赖、端口和健康状态调度各实例。
 param(
     [Parameter(Mandatory=$true)][string]$Action,
     [Alias('Services')][string[]]$Service,
@@ -5,6 +6,7 @@ param(
     [switch]$SkipBuild,
     [switch]$Build,
     [switch]$HystrixDemo,
+    # 可指定测试库的 JDBC 地址；Parallel 控制并发启动数。
     [string]$TestDatabaseUrl,
     [ValidateRange(1, 3600)][int]$ReadyTimeoutSeconds = 180,
     [ValidateRange(1, 32)][int]$Parallel = 4
@@ -41,6 +43,7 @@ foreach ($name in $Service) {
 }
 $databaseMode = if ($TestDatabaseUrl) { 'test' } else { 'normal' }
 $databaseUrl = 'jdbc:mysql://127.0.0.1:3306/movie?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8'
+# 在启动依赖数据库的服务前测试连接配置。
 function Test-DatabaseConnection {
     $hostName = '127.0.0.1'; $tcpPort = 3306; $databaseName = 'movie'
     if ($TestDatabaseUrl) {
@@ -73,6 +76,7 @@ function Select-Service($name, [bool]$includeDependencies) {
 }
 foreach ($name in $requested) { Select-Service $name ($Action -in @('start-all', 'restart')) }
 
+# 读取系统监听端口供状态检查和冲突判断使用。
 function Get-Listeners {
     $listeners = @{}
     Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | ForEach-Object {
@@ -88,6 +92,7 @@ function Get-OwnedProcess($entry) {
         return $process
     }
 }
+# 检查已有构建产物和输入，按参数决定复用或执行 Maven。
 function Build-Backend {
     $stamp = Join-Path $runtime 'build.windows.stamp'
     $missing = @($selected | Where-Object { !$manifest[$_].Front -and !(Test-Path -LiteralPath $manifest[$_].Jar) })

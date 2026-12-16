@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- 共享 Spring 装配库，集中接入 HTTP、权限、切面、连接池和持久化配置，并依赖系统数据模块。 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<!-- modelVersion 是 Maven 项目模型格式的版本，4.0.0 与本项目的发布版本分别定义。 -->
 	<modelVersion>4.0.0</modelVersion>
+	<!-- 从 com.gouyan:gouyan 继承公共版本、属性和编译设置。未声明 relativePath 时，Maven 默认先检查上一级 pom.xml。 -->
 	<parent>
 		<groupId>com.gouyan</groupId>
 		<artifactId>gouyan</artifactId>
@@ -12,45 +15,53 @@
 	<name>gouyan-framework</name>
 	<description>框架核心</description>
 
+	<!-- 这里声明本模块实际使用的依赖。Maven 用 groupId 和 artifactId 定位组件，省略的版本交给父工程统一管理。 -->
 	<dependencies>
 
 		<!-- SpringBoot Web容器 -->
+		<!-- 提供 Spring MVC、JSON 响应转换和嵌入式 Web 容器，让 Controller 能通过 HTTP 提供接口。 -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
 
 		<!-- SpringBoot 微服务运行监控 -->
+		<!-- 提供健康状态等运维端点，脚本可使用 health 检查进程是否就绪。 -->
 		<dependency>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
 
 		<!-- SpringBoot 拦截器 -->
+		<!-- 启用 Spring 的切面和代理能力，将横切逻辑包在目标方法调用前后。 -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-aop</artifactId>
 		</dependency>
 
 		<!-- SpringBoot 测试 -->
+		<!-- 提供应用测试常用的测试框架与 Spring 测试支持。 -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 		</dependency>
 
 		<!-- 阿里数据库连接池 -->
+		<!-- 装配 Druid 连接池，在查询间复用到数据库的连接。 -->
 		<dependency>
 			<groupId>com.alibaba</groupId>
 			<artifactId>druid-spring-boot-starter</artifactId>
 		</dependency>
 
 		<!-- Mybatis -->
+		<!-- 将 MyBatis 接入 Spring，注册 Mapper 代理并加载 XML，让 Java 接口方法执行对应 SQL。 -->
 		<dependency>
 			<groupId>org.mybatis.spring.boot</groupId>
 			<artifactId>mybatis-spring-boot-starter</artifactId>
 		</dependency>
 
 		<!-- 后台系统模块 -->
+		<!-- 引入共享业务实体、Mapper、映射 XML 与服务，实现框架和业务数据层的连接。 -->
 		<dependency>
 			<groupId>com.gouyan</groupId>
 			<artifactId>gouyan-system</artifactId>

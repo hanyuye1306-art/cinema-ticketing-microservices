@@ -1,7 +1,9 @@
+# gouyan-bill 配置。缩进及原有属性值决定框架绑定结果，下方说明标出关键用途。
 # Spring 配置
 spring:
   # 数据源配置文件
   profiles:
+    # 激活配置环境。命令行可覆盖这里的值，同一个 JAR 可按不同环境启动。
     active: druid
 
   # 开发工具，配置热部署
@@ -24,18 +26,23 @@ spring:
 
   # 文件上传大小限制
   servlet:
+    # 文件上传限制，分别约束单文件和整个请求主体。
     multipart:
       enabled: true
       max-file-size: 50MB
       max-request-size: 50MB
+  # 微服务的应用名通常也是服务注册使用的逻辑名称。
   application:
     name: gouyan-bill
 
 # Mybatis 配置
 mybatis:
+  # 扫描 Java 类型别名，让 XML 可使用短类名。
   type-aliases-package: com.gouyan.**.domin #指定封装到实体类的包，省去书写全类名
+  # Mapper XML 的资源路径，classpath* 可从多个类路径位置查找。
   mapper-locations: classpath*:mapper/**/*Mapper.xml #mapper配置文件的位置
   configuration:
+    # 开启下划线列名到 Java 驼峰属性的自动映射，例如 movie_id 对应 movieId。
     map-underscore-to-camel-case: true #配置开启驼峰式命名
 
 # logging 日志配置
@@ -46,11 +53,15 @@ logging:
 
 # pagehelper 分页插件配置
 pagehelper:
+  # 分页 SQL 使用的数据库方言。
   helperDialect: mysql
+  # 控制分页参数越界时是否按合理边界修正。
   reasonable: true
+  # 允许分页插件从调用参数中读取分页字段。
   supportMethodsArguments: true
   params: count=countSql
 
+# 配置当前进程 HTTP 监听端口，客户端连接的是具体实例的地址和端口。
 server:
   port: 9004
 
@@ -60,13 +71,16 @@ aj:
     water-mark:
 
 
+# 服务发现配置。注册实例后，调用方可按逻辑服务名查地址。
 eureka:
   client: #客户端注册进eureka服务列表内
+    # 客户端刷新本地注册表缓存的周期，单位是秒。
     registry-fetch-interval-seconds: 5
     service-url:
       # defaultZone 提供两个 Eureka 端点，instance-id 使用服务名和当前监听端口区分实例。
       defaultZone: http://127.0.0.1:7001/eureka/,http://127.0.0.1:7002/eureka/
   instance:
+    # 注册表中用来区分实例的标识。占位符从前面定义的属性中取值。
     instance-id:  ${spring.application.name}:${server.port}
 
 # 使用 Eureka 实例列表。Hoxton 默认按区域与可用性筛选实例（ZoneAvoidanceRule）；
@@ -74,19 +88,30 @@ eureka:
 # Bill 远程查询电影详情。
 # 同实例和跨实例重试均为零，连接与读超时分别为 1000ms、4000ms。
 gouyan-movie:
+  # Ribbon 的默认负载均衡配置，供客户端选择服务实例。
   ribbon:
+    # 为该目标服务指定 Ribbon 的实例选择规则类。
     NFLoadBalancerRuleClassName: com.netflix.loadbalancer.RoundRobinRule
+    # Ribbon 刷新候选实例列表的间隔，单位为毫秒；与 Eureka 拉取注册表的周期分别配置。
     ServerListRefreshInterval: 5000
+    # 客户端建立连接的等待上限，单位为毫秒。
     ConnectTimeout: 1000
+    # 建立连接后等待读取数据的上限，单位为毫秒。
     ReadTimeout: 4000
+    # 对同一目标实例的最大重试次数。
     MaxAutoRetries: 0
+    # 失败时切换到其他实例的最大重试次数。
     MaxAutoRetriesNextServer: 0
 
+# 配置由接口生成的 HTTP 客户端；Hystrix 开关决定是否启用 Feign 客户端的回退集成。
 feign:
+  # 配置 Hystrix 的失败统计、隔离、超时和断路行为。
   hystrix:
     enabled: true
 
+# 配置 Hystrix 的失败统计、隔离、超时和断路行为。
 hystrix:
+  # 可按命令键单独配置；default 为没有专门配置的命令提供默认值。
   command:
     default:  # default 是全局默认值，单独覆盖时使用 Hystrix commandKey。
       execution:
@@ -94,16 +119,22 @@ hystrix:
           enabled: true
         isolation:
           thread:
+            # Hystrix 命令的执行超时上限，单位为毫秒。
             timeoutInMilliseconds: 5000 #断路器超时时间，默认1000ms
+      # 断路器根据本命令近期请求量和失败比例决定是否短时间拒绝新的真实调用。
       circuitBreaker:
+        # 统计窗口内达到此请求数后才考虑因错误率打开断路。
         requestVolumeThreshold: 20
+        # 打开断路所用的错误百分比阈值。
         errorThresholdPercentage: 50
+        # 断路开启后等待一段时间，再允许试探请求检查依赖是否恢复。
         sleepWindowInMilliseconds: 5000
 
 # 暴露基础监控端点
 management:
   endpoints:
     web:
+      # 配置经 HTTP 公开的 Actuator 端点。
       exposure:
         include: health,info
   endpoint:

@@ -1,3 +1,7 @@
+/*
+ * 所在模块：gouyan-actor。 包：com.gouyan.web.controller.actor。
+ * 文件职责：HTTP 请求入口，负责接收参数、调用下层并形成响应。
+ */
 package com.gouyan.web.controller.actor;
 
 import com.github.pagehelper.PageHelper;

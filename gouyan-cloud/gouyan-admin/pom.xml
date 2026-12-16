@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- 后台服务入口，复用共享框架装配管理端控制器与数据访问能力。 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<!-- modelVersion 是 Maven 项目模型格式的版本，4.0.0 与本项目的发布版本分别定义。 -->
 	<modelVersion>4.0.0</modelVersion>
+	<!-- 从 com.gouyan:gouyan 继承公共版本、属性和编译设置。未声明 relativePath 时，Maven 默认先检查上一级 pom.xml。 -->
 	<parent>
 		<artifactId>gouyan</artifactId>
 		<groupId>com.gouyan</groupId>
@@ -12,21 +15,26 @@
 	<name>gouyan-admin</name>
 	<description>后台服务模块，运行后台项目</description>
 
+	<!-- 这里声明本模块实际使用的依赖。Maven 用 groupId 和 artifactId 定位组件，省略的版本交给父工程统一管理。 -->
 	<dependencies>
+		<!-- 提供 Spring MVC、JSON 响应转换和嵌入式 Web 容器，让 Controller 能通过 HTTP 提供接口。 -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
+		<!-- 启用 Eureka 客户端集成。应用可按配置注册实例、续约和拉取注册表。 -->
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
 			<artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
 		</dependency>
+		<!-- 将 MyBatis 接入 Spring，注册 Mapper 代理并加载 XML，让 Java 接口方法执行对应 SQL。 -->
 		<dependency>
 			<groupId>org.mybatis.spring.boot</groupId>
 			<artifactId>mybatis-spring-boot-starter</artifactId>
 		</dependency>
 
 		<!-- 开发者工具 -->
+		<!-- 提供开发阶段的自动重启等辅助能力。optional=true 表示依赖本模块的其他 Maven 模块不会自动继承它。 -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-devtools</artifactId>
@@ -34,12 +42,14 @@
 		</dependency>
 
 		<!-- mysql数据驱动 -->
+		<!-- MySQL JDBC 驱动，负责把连接池与 Mapper 发出的 JDBC 操作交给 MySQL。 -->
 		<dependency>
 			<groupId>mysql</groupId>
 			<artifactId>mysql-connector-java</artifactId>
 		</dependency>
 
 		<!-- 框架核心模块 -->
+		<!-- 引入共享框架装配，并可经传递依赖使用 gouyan-system 的实体与 Mapper。 -->
 		<dependency>
 			<groupId>com.gouyan</groupId>
 			<artifactId>gouyan-framework</artifactId>
@@ -53,6 +63,7 @@
 		</plugins>
 	</build>
 
+    <!-- Maven profile 控制构建方式。这里默认启用 executable，在普通 JAR 之外生成可由 java -jar 启动的产物。 -->
     <profiles>
         <profile>
             <id>executable</id>
@@ -61,7 +72,9 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <version>2.3.2.RELEASE</version>
+                <!-- classifier 给可执行包追加 -exec 后缀。普通 JAR 仍用于模块依赖。 -->
                 <configuration><classifier>exec</classifier></configuration>
+                <!-- repackage 将应用类和运行依赖放入同一个可执行 JAR，供 scripts 中的启动流程使用。 -->
                 <executions><execution><goals><goal>repackage</goal></goals></execution></executions>
             </plugin></plugins></build>
         </profile>

@@ -2,8 +2,10 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 此文件绑定 Java 接口 com.gouyan.system.mapper.SysActorMapper。接口方法名对应下方语句的 id。 -->
 <mapper namespace="com.gouyan.system.mapper.SysActorMapper">
 
+    <!-- ActorMap 定义结果行如何装进 SysActor。id 标签标记对象标识，result 将列赋给属性。 -->
     <resultMap id="ActorMap" type="SysActor">
         <id property="actorId" column="actor_id"></id>
         <result property="actorName" column="actor_name"></result>
@@ -17,6 +19,7 @@
         <result property="actorConstellation" column="actor_constellation"></result>
         <result property="actorNationality" column="actor_nationality"></result>
         <result property="actorInformation" column="actor_information"></result>
+        <!-- 将关联结果装入列表属性 movieList。使用当前结果集中对应的列；嵌套 id 帮助把连接查询产生的重复行合并。 -->
         <collection property="movieList" ofType="SysMovie">
             <id property="movieId" column="movie_id"></id>
             <result property="movieNameCn" column="movie_name_cn"></result>
@@ -31,13 +34,18 @@
             <result property="movieBoxOffice" column="movie_box_office"></result>
             <result property="movieIntroduction" column="movie_introduction"></result>
             <result property="moviePictures" column="movie_pictures"></result>
+            <!-- 填充单个关联对象属性 sysMovieArea。取当前行的 movie_area_id 作为参数，另调 com.gouyan.system.mapper.SysMovieAreaMapper.findById 查询。 -->
             <association property="sysMovieArea" column="movie_area_id" select="com.gouyan.system.mapper.SysMovieAreaMapper.findById"></association>
+            <!-- 填充单个关联对象属性 sysMovieAge。取当前行的 movie_age_id 作为参数，另调 com.gouyan.system.mapper.SysMovieAgeMapper.findById 查询。 -->
             <association property="sysMovieAge" column="movie_age_id" select="com.gouyan.system.mapper.SysMovieAgeMapper.findById"></association>
+            <!-- 将关联结果装入列表属性 actorRoleList。使用当前结果集中对应的列；嵌套 id 帮助把连接查询产生的重复行合并。 -->
             <collection property="actorRoleList" ofType="SysActorRole">
                 <id property="actorRoleId" column="actor_role_id"></id>
                 <result property="actorRoleName" column="actor_role_name"></result>
             </collection>
+            <!-- 将关联结果装入列表属性 majorActorNameList。取当前行的 movie_id 作为参数，另调 com.gouyan.system.mapper.SysActorMapper.findMajorActorNames 查询。 -->
             <collection property="majorActorNameList" ofType="String" column="movie_id" select="com.gouyan.system.mapper.SysActorMapper.findMajorActorNames"></collection>
+            <!-- 将关联结果装入列表属性 movieCategoryList。取当前行的 movie_id 作为参数，另调 com.gouyan.system.mapper.SysMovieCategoryMapper.findByMovieId 查询。 -->
             <collection property="movieCategoryList" ofType="SysMovieCategory" column="movie_id" select="com.gouyan.system.mapper.SysMovieCategoryMapper.findByMovieId"></collection>
         </collection>
 <!--        <collection property="actorRoleList" ofType="SysActorRole">-->
@@ -46,25 +54,32 @@
 <!--        </collection>-->
     </resultMap>
 
+    <!-- 查询入口 findAll。按 SysActor 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findAll" parameterType="SysActor" resultType="SysActor">
         select * from sys_actor
+        <!-- 有条件时才添加 WHERE 并清理开头多余的 AND 或 OR。 -->
         <where>
+            <!-- 只有表达式 actorName != null and actorName != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorName != null and actorName != ''">
                 and actor_name like concat('%', #{actorName}, '%')
             </if>
+            <!-- 只有表达式 actorGender != null 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorGender != null">
                 and actor_gender = #{actorGender}
             </if>
+            <!-- 只有表达式 actorSchool != null and actorSchool != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorSchool != null and actorSchool != ''">
                 and actor_school like concat('%', #{actorSchool}, '%')
             </if>
         </where>
     </select>
 
+    <!-- 查询入口 findById。按 SysActor 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findById" parameterType="long" resultType="SysActor">
         select * from sys_actor where actor_id = #{id}
     </select>
 
+    <!-- 插入入口 add。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <insert id="add" parameterType="SysActor">
         <!-- 将添加后的主键id传回原对象 -->
         <selectKey keyProperty="actorId" keyColumn="actor_id" resultType="long" order="AFTER">
@@ -72,51 +87,81 @@
         </selectKey>
         insert into sys_actor (
             actor_name,
+            <!-- 只有表达式 actorPhoto != null and actorPhoto != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorPhoto != null and actorPhoto != ''">actor_photo, </if>
+            <!-- 只有表达式 actorHeight != null and actorHeight != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorHeight != null and actorHeight != ''">actor_height, </if>
+            <!-- 只有表达式 actorAge != null and actorAge != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorAge != null and actorAge != ''">actor_age, </if>
+            <!-- 只有表达式 actorSchool != null and actorSchool != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorSchool != null and actorSchool != ''">actor_school,</if>
+            <!-- 只有表达式 actorNation != null and actorNation != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorNation != null and actorNation != ''">actor_nation,</if>
+            <!-- 只有表达式 actorBloodType != null and actorBloodType != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorBloodType != null and actorBloodType != ''">actor_blood_type,</if>
+            <!-- 只有表达式 actorConstellation != null and actorConstellation != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorConstellation != null and actorConstellation != ''">actor_constellation,</if>
+            <!-- 只有表达式 actorNationality != null and actorNationality != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorNationality != null and actorNationality != ''">actor_nationality,</if>
+            <!-- 只有表达式 actorInformation != null and actorInformation != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorInformation != null and actorInformation != ''">actor_information,</if>
             actor_gender
         ) values (
             #{actorName},
+            <!-- 只有表达式 actorPhoto != null and actorPhoto != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorPhoto != null and actorPhoto != ''">#{actorPhoto}, </if>
+            <!-- 只有表达式 actorHeight != null and actorHeight != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorHeight != null and actorHeight != ''">#{actorHeight}, </if>
+            <!-- 只有表达式 actorAge != null and actorAge != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorAge != null and actorAge != ''">#{actorAge}, </if>
+            <!-- 只有表达式 actorSchool != null and actorSchool != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorSchool != null and actorSchool != ''">#{actorSchool}, </if>
+            <!-- 只有表达式 actorNation != null and actorNation != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorNation != null and actorNation != ''">#{actorNation},</if>
+            <!-- 只有表达式 actorBloodType != null and actorBloodType != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorBloodType != null and actorBloodType != ''">#{actorBloodType},</if>
+            <!-- 只有表达式 actorConstellation != null and actorConstellation != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorConstellation != null and actorConstellation != ''">#{actorConstellation},</if>
+            <!-- 只有表达式 actorNationality != null and actorNationality != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorNationality != null and actorNationality != ''">#{actorNationality},</if>
+            <!-- 只有表达式 actorInformation != null and actorInformation != '' 成立时才把此段 SQL 拼入语句。 -->
             <if test="actorInformation != null and actorInformation != ''">#{actorInformation},</if>
             #{actorGender}
         )
     </insert>
 
+    <!-- 更新入口 update。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <update id="update" parameterType="SysActor">
         update sys_actor set
         actor_name = #{actorName},
+        <!-- 只有表达式 actorPhoto != null and actorPhoto != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test="actorPhoto != null and actorPhoto != ''">actor_photo = #{actorPhoto}, </if>
+        <!-- 只有表达式 actorHeight != null and actorHeight != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test="actorHeight != null and actorHeight != ''">actor_height = #{actorHeight}, </if>
+        <!-- 只有表达式 actorAge != null and actorAge != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test="actorAge != null and actorAge != ''">actor_age = #{actorAge}, </if>
+        <!-- 只有表达式 actorSchool != null and actorSchool != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test="actorSchool != null and actorSchool != ''">actor_school = #{actorSchool},</if>
+        <!-- 只有表达式 actorNation != null and actorNation != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test="actorNation != null and actorNation != ''">actor_nation = #{actorNation},</if>
+        <!-- 只有表达式 actorBloodType != null and actorBloodType != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test="actorBloodType != null and actorBloodType != ''">actor_blood_type = #{actorBloodType},</if>
+        <!-- 只有表达式 actorConstellation != null and actorConstellation != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test="actorConstellation != null and actorConstellation != ''">actor_constellation = #{actorConstellation},</if>
+        <!-- 只有表达式 actorNationality != null and actorNationality != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test="actorNationality != null and actorNationality != ''">actor_nationality = #{actorNationality},</if>
+        <!-- 只有表达式 actorInformation != null and actorInformation != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test="actorInformation != null and actorInformation != ''">actor_information = #{actorInformation},</if>
         actor_gender = #{actorGender}
         where actor_id = #{actorId}
     </update>
     
+    <!-- 删除入口 delete。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <delete id="delete" parameterType="long">
         delete from sys_actor where actor_id = #{id}
     </delete>
     
+    <!-- 查询入口 findActorById。按 ActorMap 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findActorById" parameterType="Long" resultMap="ActorMap">
         select a.*, m.*, ar.* from sys_actor a
         join sys_actor_movie am on a.actor_id = am.actor_id

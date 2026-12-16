@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- 共享基础库。封装响应、异常、文件、分页、验证码与令牌等公共能力。 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<!-- modelVersion 是 Maven 项目模型格式的版本，4.0.0 与本项目的发布版本分别定义。 -->
 	<modelVersion>4.0.0</modelVersion>
+	<!-- 从 com.gouyan:gouyan 继承公共版本、属性和编译设置。未声明 relativePath 时，Maven 默认先检查上一级 pom.xml。 -->
 	<parent>
 		<artifactId>gouyan</artifactId>
 		<groupId>com.gouyan</groupId>
@@ -12,94 +15,111 @@
 	<name>gouyan-common</name>
 	<description>公用工具模块</description>
 
+	<!-- 这里声明本模块实际使用的依赖。Maven 用 groupId 和 artifactId 定位组件，省略的版本交给父工程统一管理。 -->
 	<dependencies>
 		<!-- Spring框架基本的核心工具 -->
+		<!-- 提供 Spring 的扩展组件支持。 -->
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-context-support</artifactId>
 		</dependency>
 
 		<!-- SpringWeb模块 -->
+		<!-- 提供 HTTP、请求上下文和 Web 注解类型，供共享 Web 代码使用。 -->
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-web</artifactId>
 		</dependency>
 
 		<!-- 原生servlet -->
+		<!-- 提供 Servlet 请求与响应接口类型，运行时由应用使用的 Web 容器提供相应实现。 -->
 		<dependency>
 			<groupId>javax.servlet</groupId>
 			<artifactId>servlet-api</artifactId>
 		</dependency>
 
 		<!-- javax提供校验工具类 -->
+		<!-- 声明 Java Bean Validation 的约束注解和校验接口，例如 NotBlank。 -->
 		<dependency>
 			<groupId>javax.validation</groupId>
 			<artifactId>validation-api</artifactId>
 		</dependency>
 
 		<!-- 校验器 -->
+		<!-- Bean Validation 实现，实际执行约束注解声明的输入规则。 -->
 		<dependency>
 			<groupId>org.hibernate.validator</groupId>
 			<artifactId>hibernate-validator</artifactId>
 		</dependency>
 
 		<!--lombok插件-->
+		<!-- 编译阶段生成访问方法、构造器或日志字段，供实体与组件的 Lombok 注解使用。 -->
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 		</dependency>
 
 		<!-- Mybatis分页插件 -->
+		<!-- 对 MyBatis 查询统一应用分页规则，供 Controller 发起分页查询时使用。 -->
 		<dependency>
 			<groupId>com.github.pagehelper</groupId>
 			<artifactId>pagehelper-spring-boot-starter</artifactId>
 		</dependency>
 
 		<!-- jackson -->
+		<!-- 实现 Java 对象和 JSON 之间的数据绑定。 -->
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-databind</artifactId>
 		</dependency>
 
+		<!-- 提供 Jackson 的底层 JSON 流式读取与写入能力。 -->
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-core</artifactId>
 		</dependency>
 
+		<!-- 提供 Jackson 的 JSON 映射注解，如 JsonFormat 和 JsonProperty。 -->
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-annotations</artifactId>
 		</dependency>
 
 		<!-- io常用工具类 -->
+		<!-- 提供文件和输入输出流工具，供共享文件处理代码复用。 -->
 		<dependency>
 			<groupId>commons-io</groupId>
 			<artifactId>commons-io</artifactId>
 		</dependency>
 
+		<!-- 提供字符串等常用 Java 工具方法。 -->
 		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>
 		</dependency>
 
 		<!-- shiro安全权限框架 -->
+		<!-- 把 Shiro 的认证、授权和请求过滤集成到 Spring Boot。 -->
 		<dependency>
 			<groupId>org.apache.shiro</groupId>
 			<artifactId>shiro-spring-boot-starter</artifactId>
 		</dependency>
 
+		<!-- 提供 JWT 的生成、解析和签名校验能力，供 JwtUtil 等令牌代码使用。 -->
 		<dependency>
 			<groupId>com.auth0</groupId>
 			<artifactId>java-jwt</artifactId>
 		</dependency>
 
 		<!-- anji验证码 -->
+		<!-- 集成图形验证码组件，认证服务通过 CaptchaService 校验滑块等验证码的凭证。 -->
 		<dependency>
 			<groupId>com.github.anji-plus</groupId>
 			<artifactId>captcha-spring-boot-starter</artifactId>
 		</dependency>
 
 		<!-- anji验证码使用json -->
+		<!-- 处理 JSON 对象和数组，业务代码也用它读写座位图等 JSON 文本。 -->
 		<dependency>
 			<groupId>com.alibaba</groupId>
 			<artifactId>fastjson</artifactId>

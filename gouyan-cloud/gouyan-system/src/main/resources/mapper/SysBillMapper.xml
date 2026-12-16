@@ -2,26 +2,36 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 此文件绑定 Java 接口 com.gouyan.system.mapper.SysBillMapper。接口方法名对应下方语句的 id。 -->
 <mapper namespace="com.gouyan.system.mapper.SysBillMapper">
 
+    <!-- BillMap 定义结果行如何装进 SysBill。id 标签标记对象标识，result 将列赋给属性。 -->
     <resultMap id="BillMap" type="SysBill">
         <id property="billId" column="bill_id"></id>
         <result property="userId" column="user_id"></result>
         <result property="sessionId" column="session_id"></result>
+        <!-- 填充单个关联对象属性 sysSession。取当前行的 session_id 作为参数，另调 com.gouyan.system.mapper.SysSessionMapper.findById 查询。 -->
         <association property="sysSession" column="session_id" select="com.gouyan.system.mapper.SysSessionMapper.findById"></association>
+        <!-- 填充单个关联对象属性 sysUser。取当前行的 user_id 作为参数，另调 com.gouyan.system.mapper.SysUserMapper.findById 查询。 -->
         <association property="sysUser" column="user_id" select="com.gouyan.system.mapper.SysUserMapper.findById"></association>
     </resultMap>
 
+    <!-- 查询入口 findAll。按 BillMap 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findAll" parameterType="SysBill" resultMap="BillMap">
         select * from sys_bill
+        <!-- 有条件时才添加 WHERE 并清理开头多余的 AND 或 OR。 -->
         <where>
+            <!-- 只有表达式 billState != null 成立时才把此段 SQL 拼入语句。 -->
             <if test="billState != null"> and bill_state = #{billState} </if>
+            <!-- 只有表达式 userId != null 成立时才把此段 SQL 拼入语句。 -->
             <if test="userId != null"> and user_id = #{userId} </if>
+            <!-- 只有表达式 billDate != null 成立时才把此段 SQL 拼入语句。 -->
             <if test="billDate != null"> and bill_date &gt;= #{billDate} and bill_date &lt;= adddate(#{billDate}, 1) </if>
         </where>
         order by bill_date desc, bill_id desc
     </select>
 
+    <!-- 查询入口 findById。按 BillMap 组装结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findById" parameterType="long" resultMap="BillMap">
         select * from sys_bill where bill_id = #{id}
     </select>
@@ -32,34 +42,44 @@
         select * from sys_bill where bill_id = #{id} for update
     </select>
 
+    <!-- 插入入口 add。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <insert id="add" parameterType="SysBill">
         <!-- 将添加后的主键id传回原对象 -->
         <selectKey keyProperty="billId" keyColumn="bill_id" resultType="long" order="AFTER">
             select last_insert_id();
         </selectKey>
         insert into sys_bill (
+            <!-- 只有表达式 billState != null 成立时才把此段 SQL 拼入语句。 -->
             <if test="billState != null">bill_state, </if>
             user_id, session_id, seats, bill_date
         ) values (
+            <!-- 只有表达式 billState != null 成立时才把此段 SQL 拼入语句。 -->
             <if test="billState != null">#{billState}, </if>
             #{userId}, #{sessionId}, #{seats},
+            <!-- 只有表达式 billDate != null 成立时才把此段 SQL 拼入语句。 -->
             <if test="billDate != null">#{billDate}</if>
+            <!-- 只有表达式 billDate == null 成立时才把此段 SQL 拼入语句。 -->
             <if test="billDate == null">sysdate()</if>
         )
     </insert>
 
+    <!-- 更新入口 update。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <update id="update" parameterType="SysBill">
         update sys_bill set
+        <!-- 只有表达式 billState != null 成立时才把此段 SQL 拼入语句。 -->
         <if test="billState != null">bill_state = #{billState}, </if>
+        <!-- 只有表达式 seats != null and seats != '' 成立时才把此段 SQL 拼入语句。 -->
         <if test="seats != null and seats != ''">seats = #{seats}, </if>
         bill_date = sysdate()
         where bill_id = #{billId}
     </update>
 
+    <!-- 删除入口 delete。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <delete id="delete" parameterType="long">
         delete from sys_bill where bill_id = #{id}
     </delete>
 
+    <!-- 查询入口 todayBoxOffice。按 double 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="todayBoxOffice" resultType="double">
         select COALESCE(sum(ss.session_price * JSON_LENGTH(sb.seats)), 0) from sys_bill sb
         join sys_session ss on sb.session_id = ss.session_id

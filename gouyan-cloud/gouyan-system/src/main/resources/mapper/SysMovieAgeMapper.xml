@@ -2,15 +2,19 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 此文件绑定 Java 接口 com.gouyan.system.mapper.SysMovieAgeMapper。接口方法名对应下方语句的 id。 -->
 <mapper namespace="com.gouyan.system.mapper.SysMovieAgeMapper">
+    <!-- 查询入口 findAll。按 SysMovieAge 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findAll" resultType="SysMovieAge">
         select * from sys_movie_age
     </select>
 
+    <!-- 查询入口 findById。按 SysMovieAge 读取结果。 SQL 中 #{...} 绑定参数值。 -->
     <select id="findById" resultType="SysMovieAge" parameterType="long">
         select * from sys_movie_age where movie_age_id = #{id}
     </select>
 
+    <!-- 插入入口 add。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <insert id="add" parameterType="SysMovieAge">
         <!-- 将添加后的主键id传回原对象 -->
         <selectKey keyProperty="movieAgeId" keyColumn="movie_age_id" resultType="long" order="AFTER">
@@ -19,10 +23,12 @@
         insert into sys_movie_age(movie_age_name) values(#{movieAgeName})
     </insert>
 
+    <!-- 更新入口 update。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <update id="update" parameterType="SysMovieAge">
         update sys_movie_age set movie_age_name = #{movieAgeName} where movie_age_id = #{movieAgeId}
     </update>
 
+    <!-- 删除入口 delete。Mapper 调用后通常得到受影响的行数。 SQL 中 #{...} 绑定参数值。 -->
     <delete id="delete" parameterType="Long">
         delete from sys_movie_age where movie_age_id = #{movieAgeId}
     </delete>
